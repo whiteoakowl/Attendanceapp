@@ -1,0 +1,89 @@
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import type { Session } from '@supabase/supabase-js'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { supabase } from '@/lib/supabase'
+import type { Enums } from '@/lib/supabase'
+
+export interface Membership {
+  member_id: string
+  role: Enums<'org_role'>
+  organization: { id: string; name: string; slug: string; approval_status: Enums<'approval_status'>; timezone: string; logo_path: string | null }
+}
+export interface MyContext {
+  profile: { id: string; email: string; full_name: string; phone: string | null } | null
+  is_platform_admin: boolean
+  memberships: Membership[]
+  pending_registration: boolean
+}
+
+interface AuthState {
+  session: Session | null
+  ready: boolean
+  /** True when the user arrived from a password-recovery link. */
+  recovery: boolean
+  clearRecovery: () => void
+}
+
+const AuthCtx = createContext<AuthState | null>(null)
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session | null>(null)
+  const [ready, setReady] = useState(false)
+  const [recovery, setRecovery] = useState(false)
+  const qc = useQueryClient()
+
+  useEffect(() => {
+    consumeServerLinkSession().then(() => supabase.auth.getSession()).then(({ data }) => {
+      setSession(data.session)
+      setReady(true)
+    })
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s)
+      setReady(true)
+      if (event === 'PASSWORD_RECOVERY') setRecovery(true)
+      if (event === 'SIGNED_OUT') qc.clear()
+    })
+    return () => sub.subscription.unsubscribe()
+  }, [qc])
+
+  const value = useMemo(() => ({ session, ready, recovery, clearRecovery: () => setRecovery(false) }), [session, ready, recovery])
+  return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>
+}
+
+/**
+ * Links generated server-side (e.g. staff invitations sent with the service role) return tokens in
+ * the URL fragment, which the PKCE-configured client ignores. Adopt that session and clean the URL.
+ */
+async function consumeServerLinkSession() {
+  if (!window.location.hash.includes('access_token=')) return
+  const params = new URLSearchParams(window.location.hash.slice(1))
+  const access_token = params.get('access_token')
+  const refresh_token = params.get('refresh_token')
+  history.replaceState(null, '', window.location.pathname + window.location.search)
+  if (access_token && refresh_token) await supabase.auth.setSession({ access_token, refresh_token })
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthCtx)
+  if (!ctx) throw new Error('useAuth outside AuthProvider')
+  return ctx
+}
+
+export function useMyContext() {
+  const { session } = useAuth()
+  return useQuery({
+    queryKey: ['me', session?.user.id],
+    enabled: !!session,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('get_my_context')
+      if (error) throw error
+      return data as unknown as MyContext
+    },
+  })
+}
+
+export async function signOut() {
+  localStorage.removeItem('rc.currentOrg')
+  await supabase.auth.signOut()
+}

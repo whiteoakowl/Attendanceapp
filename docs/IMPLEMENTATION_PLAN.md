@@ -1,6 +1,6 @@
 # Attendance SaaS — Implementation Plan
 
-Status: **proposal, awaiting approval** · Prepared 2026-12-21
+Status: **approved with decisions below** · Prepared 2026-12-21 · Updated 2026-12-21
 
 ---
 
@@ -64,7 +64,7 @@ branch, say so before Phase 1 starts and this plan will be reconciled with it.
 | PWA | vite-plugin-pwa (Workbox) | Manifest, icons, install prompt, app-shell caching. |
 | Offline queue | IndexedDB (idb-keyval) | Holds pending scans with visible sync status; scans are never dropped silently. |
 | Server code | Netlify Functions (TypeScript) | The only place that holds the service-role key and Square secrets. |
-| Email (non-auth) | Resend (or Postmark) via a Netlify Function | Supabase Auth sends verification and reset emails only. Approval/denial emails need a provider. |
+| Notifications (non-auth) | **Telnyx** Messaging API (SMS) via a Netlify Function | Decision D4. Approval/denial/suspension notices go by SMS to the administrator's mobile number. Every attempt is logged in `notification_log`. Supabase Auth still sends the verification and password-reset emails. |
 | Bot protection | Cloudflare Turnstile | Used on the public absence form and on registration (Supabase Auth supports it natively). |
 | Tests | Vitest (unit), Playwright (E2E), pgTAP (RLS / SQL) | RLS isolation is tested in SQL, not assumed. |
 
@@ -208,11 +208,13 @@ trigram index on student names for search, `class_enrollments(student_id)`,
    scope, client_event_id)`, `apply_import(batch)` and `correct_record(...)`. Each RPC re-checks
    the caller's role inside the function, so the client never writes multi-table changes directly.
 3. **Public surfaces never query tables directly.**
-   - *Absence form*: the page loads form *definition* only (no student list). Submission goes
-     to a Netlify Function: Turnstile verify → rate limit (IP hash + form) → Zod validation →
-     service-role RPC. **The family identifies the student by Student ID + last name** (or a
-     family access code) instead of picking from a dropdown. A public student dropdown would
-     publish every child's name to anyone with the link. See decision D3.
+   - *Absence form* (decision D3 — decided): the form is **locked by an organization access
+     code** that the organization gives to its members. Without the code the page shows only
+     the form title and a code prompt. A correct code (checked server-side, rate-limited)
+     returns a short-lived signed form token; with it the family can search/select their student
+     (type-ahead: preferred/first name, last name, class — no IDs or contact data), pick a date and submit.
+     Admins can view and regenerate the code; regenerating invalidates the old one immediately.
+     Submission goes through a Netlify Function: token check → Turnstile → rate limit → Zod → RPC.
    - *Kiosk*: the device is paired once by an admin, which stores a random token in
      localStorage (only its hash is kept in the DB). Scans go to `kiosk-scan`, which returns
      only preferred/first name, last initial and result. No roster is ever downloaded to the kiosk.
@@ -254,7 +256,7 @@ These rules are enforced in `org_is_active()` (RLS / RPC), not only in the UI.
 | 4 | **Camera scanning** | Prefer `BarcodeDetector` and fall back to ZXing in a worker. Includes a camera selector (`enumerateDevices`), torch where supported, a 2.5 s per-code cooldown, and an audio + haptic confirmation. Requires HTTPS, so a Netlify deploy preview is used for device testing. |
 | 5 | **Offline check-ins** | Every scan gets a `client_event_id` and goes to IndexedDB first. A persistent banner shows "Offline — N scans waiting". Replay is idempotent on the server. Students cannot be *looked up* offline (no roster cached on kiosks), so offline scans show "Saved — will confirm when online". |
 | 6 | **Late calculation** | Done server-side in `check_in()` using the org timezone and class override (`now() at time zone org.tz > session.start + late_after`). The client clock is never trusted. |
-| 7 | **Class vs overall attendance** (decision D1) | Proposed: a check-in on the *Overall* screen updates the overall record **and** any class sessions for classes that meet at that time. A check-in on a *Class* screen updates that class and also the overall record if one doesn't exist yet. There is one overall row per student per day either way. |
+| 7 | **Class vs overall attendance** (decision D1 — decided) | **Fully independent.** An Overall check-in/out touches only the overall-group session; a Class check-in/out touches only that class session. There is still exactly one overall row per student per day. |
 | 8 | **Name tag editor** | react-konva. The document model is in inches (JSON: objects with type, x, y, w, h, rotation, locked, zIndex, props). Undo/redo uses an immutable history of patches, with autosave debounced 1.5 s and version-checked. Merge fields are `{{first_name}}` text tokens and a barcode object bound to `barcode_value`. Fonts are a curated self-hosted set so the canvas and PDF match exactly. |
 | 9 | **Print alignment & duplex** | pdf-lib places each tag at exact inch positions. The back page mirrors positions: **long-edge flip** reverses column order within each row; **short-edge flip** reverses row order. There are per-printer X/Y nudge offsets, a calibration test sheet, and manual-duplex instructions (print fronts, reinsert, print backs). Tags are rendered at 300 DPI with text kept as vector where possible. |
 | 10 | **Square subscriptions** | Plans live in `subscription_plans`. When the operator saves a plan, an admin function upserts the matching Square Catalog `SUBSCRIPTION_PLAN` and variations. Square treats priced variations as effectively immutable once subscribers exist, so a price change creates a **new variation** and existing subscribers keep theirs. Checkout uses the Web Payments SDK card tokenisation → function creates the customer, card and subscription. Webhooks (`subscription.created/updated`, `invoice.payment_made`, `invoice.scheduled_charge_failed`, `payment.updated`) are HMAC-SHA256 verified against the notification URL + raw body, de-duplicated by `event_id`, and the subscription is then re-fetched from the Square API before the DB is updated. Client redirects are never trusted. |
@@ -283,10 +285,15 @@ verification report listing what works, what was tested, and anything deferred.
 
 ---
 
-## 7. Decisions needed before Phase 1
+## 7. Decisions
 
-- **D1. Class vs overall check-in coupling:** adopt the rule in §5 #7, or keep them fully independent?
-- **D2. Approval vs payment:** adopt the matrix in §4? In particular, may pending organizations pay before approval?
-- **D3. Public absence form student selection:** Student ID + last name (recommended) vs a family access code vs a student dropdown (exposes names publicly; not recommended).
-- **D4. Email provider** for approval/denial notifications (Resend recommended). Supabase's built-in SMTP is rate-limited and meant for testing only.
+- **D1 — decided:** overall and class attendance are independent.
+- **D3 — decided:** absence form locked by an organization access code given to members.
+- **D4 — decided:** Telnyx for approval notifications (SMS). Requires a Telnyx messaging profile and
+  a sending number; US numbers need A2P 10DLC brand/campaign registration before carriers deliver
+  reliably. Registration collects a mobile number with explicit SMS consent.
+  Supabase's built-in auth SMTP is rate-limited and meant for testing; configure custom SMTP
+  in Supabase before launch for verification/reset emails.
+- **D2 — pending confirmation:** Phase 1 implements the matrix in §4 as the default; it is
+  isolated in `org_access_state()` so it can be changed in one place.
 - **D5. Accounts & credentials** (entered as Netlify/Supabase env vars, never in chat or the repo): Supabase project URL + anon key (service-role key into Netlify only), Square sandbox app, and the Netlify site. Is a Supabase project already created?

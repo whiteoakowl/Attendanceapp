@@ -1,0 +1,11 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+.netlify
+supabase/.temp
+supabase/.branches
+*.log
+test-results
+playwright-report

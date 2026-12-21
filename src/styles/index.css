@@ -1,0 +1,62 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/* ------------------------------------------------------------------
+   Design tokens. 8px spacing grid (Tailwind spacing unit = 4px, so
+   use even steps: 2, 4, 6, 8 …). Status colours are soft pastels with
+   strong text for contrast.
+------------------------------------------------------------------- */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --text-xs: 0.75rem;     --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;   --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;  --text-base--line-height: 1.375rem;
+  --text-lg: 1rem;        --text-lg--line-height: 1.5rem;
+  --text-xl: 1.25rem;     --text-xl--line-height: 1.75rem;
+
+  --color-canvas: #f8fafc;
+  --color-surface: #ffffff;
+  --color-subtle: #f1f5f9;
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+  --color-ink: #0f172a;
+  --color-ink-2: #334155;
+  --color-muted: #64748b;
+  --color-faint: #94a3b8;
+
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-accent-soft: #eef2ff;
+  --color-accent-ink: #3730a3;
+
+  --color-present: #dcfce7;  --color-present-ink: #166534;
+  --color-late: #fef3c7;     --color-late-ink: #92400e;
+  --color-absent: #fee2e2;   --color-absent-ink: #991b1b;
+  --color-pending: #f1f5f9;  --color-pending-ink: #475569;
+
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+
+  --radius-control: 6px;
+  --radius-panel: 8px;
+  --radius-modal: 12px;
+
+  --shadow-pop: 0 4px 16px -2px rgb(15 23 42 / 0.12), 0 2px 4px -2px rgb(15 23 42 / 0.06);
+  --shadow-modal: 0 24px 48px -12px rgb(15 23 42 / 0.25);
+}
+
+@layer base {
+  html { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-canvas);
+         -webkit-font-smoothing: antialiased; font-size: 16px; }
+  body { font-size: var(--text-base); line-height: var(--text-base--line-height); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+  button, [role='button'] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  input::placeholder, textarea::placeholder { color: var(--color-faint); }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+@keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes pop-in { from { opacity: 0; transform: translate(-50%, -48%) scale(.98) } to { opacity: 1; transform: translate(-50%, -50%) scale(1) } }
+@keyframes slide-in { from { transform: translateX(100%) } to { transform: translateX(0) } }
