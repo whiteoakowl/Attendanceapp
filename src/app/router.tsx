@@ -31,6 +31,7 @@ export const router = createBrowserRouter([
   { path: '/forgot-password', ...page(() => import('@/features/auth/ForgotPasswordPage'), 'ForgotPasswordPage') },
   { path: '/reset-password', ...page(() => import('@/features/auth/ResetPasswordPage'), 'ResetPasswordPage') },
   { path: '/absence/:slug', ...page(() => import('@/features/absences/PublicAbsencePage'), 'PublicAbsencePage') },
+  { path: '/kiosk', ...page(() => import('@/features/kiosk/KioskRuntimePage'), 'KioskRuntimePage') },
   { path: '/invite/:token', ...page(() => import('@/features/onboarding/AcceptInvitePage'), 'AcceptInvitePage') },
   { path: '/terms', ...lazy(() => import('@/features/legal/LegalPage').then((m) => ({ Component: () => <m.LegalPage kind="terms" /> }))) },
   { path: '/privacy', ...lazy(() => import('@/features/legal/LegalPage').then((m) => ({ Component: () => <m.LegalPage kind="privacy" /> }))) },
@@ -69,6 +70,16 @@ export const router = createBrowserRouter([
           { path: 'templates', ...page(() => import('@/features/design/DesignsPage'), 'TemplatesPage') },
           { path: 'schedules', ...page(() => import('@/features/design/SchedulesPage'), 'SchedulesPage') },
           { path: 'print', element: <RequireRole min="staff"><Outlet /></RequireRole>, children: [{ index: true, ...page(() => import('@/features/design/PrintPage'), 'PrintPage') }] },
+        ],
+      },
+      {
+        path: 'kiosk',
+        element: <RequireRole min="admin"><Outlet /></RequireRole>,
+        children: [
+          { index: true, ...page(() => import('@/features/kiosk/KioskDashboardPage'), 'KioskDashboardPage') },
+          { path: 'designer', ...page(() => import('@/features/kiosk/KioskDesignerPage'), 'KioskDesignerIndexPage') },
+          { path: 'designer/:id', ...page(() => import('@/features/kiosk/KioskDesignerPage'), 'KioskDesignerPage') },
+          { path: 'settings', ...page(() => import('@/features/kiosk/KioskSettingsPage'), 'KioskSettingsPage') },
         ],
       },
       {

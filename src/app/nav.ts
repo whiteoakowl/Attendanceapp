@@ -53,9 +53,9 @@ export const NAV: NavGroup[] = [
   {
     label: 'Kiosk',
     items: [
-      { to: '/app/kiosk', label: 'Kiosk Dashboard', icon: MonitorSmartphone, phase: 5, minRole: 'admin' },
-      { to: '/app/kiosk/designer', label: 'Kiosk Designer', icon: IdCard, phase: 5, minRole: 'admin' },
-      { to: '/app/kiosk/settings', label: 'Kiosk Settings', icon: Wrench, phase: 5, minRole: 'admin' },
+      { to: '/app/kiosk', label: 'Kiosk Dashboard', icon: MonitorSmartphone, phase: 1, minRole: 'admin' },
+      { to: '/app/kiosk/designer', label: 'Kiosk Designer', icon: IdCard, phase: 1, minRole: 'admin' },
+      { to: '/app/kiosk/settings', label: 'Kiosk Setup', icon: Wrench, phase: 1, minRole: 'admin' },
     ],
   },
   {

@@ -289,6 +289,84 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"kiosk_devices": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"kiosk_id": string,"last_seen_at": string | null,"name": string,"organization_id": string,"revoked_at": string | null,"token_hash": string,"user_agent": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"kiosk_id": string,"last_seen_at"?: string | null,"name": string,"organization_id": string,"revoked_at"?: string | null,"token_hash": string,"user_agent"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"kiosk_id"?: string,"last_seen_at"?: string | null,"name"?: string,"organization_id"?: string,"revoked_at"?: string | null,"token_hash"?: string,"user_agent"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "kiosk_devices_kiosk_id_fkey"
+      columns: ["kiosk_id"]
+isOneToOne: false
+      referencedRelation: "kiosks"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "kiosk_devices_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"kiosk_pairings": {
+                  Row: {
+                    "code_hash": string,"created_by": string | null,"device_name": string,"expires_at": string,"kiosk_id": string,"organization_id": string,"used_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code_hash": string,"created_by"?: string | null,"device_name": string,"expires_at": string,"kiosk_id": string,"organization_id": string,"used_at"?: string | null
+                  }
+                  Update: {
+                    "code_hash"?: string,"created_by"?: string | null,"device_name"?: string,"expires_at"?: string,"kiosk_id"?: string,"organization_id"?: string,"used_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "kiosk_pairings_kiosk_id_fkey"
+      columns: ["kiosk_id"]
+isOneToOne: false
+      referencedRelation: "kiosks"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "kiosk_pairings_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"kiosks": {
+                  Row: {
+                    "class_id": string | null,"content": NonNullable<Json>,"created_at": string,"created_by": string | null,"exit_pin_hash": string | null,"has_exit_pin": boolean | null,"id": string,"idle_seconds": number,"inputs": (string)[],"is_active": boolean,"layout": string,"mode": string,"name": string,"name_format": string,"organization_id": string,"result_seconds": number,"sound": boolean,"template": string,"theme": NonNullable<Json>,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "class_id"?: string | null,"content"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"exit_pin_hash"?: string | null,"has_exit_pin"?: never,"id"?: string,"idle_seconds"?: number,"inputs"?: (string)[],"is_active"?: boolean,"layout"?: string,"mode"?: string,"name": string,"name_format"?: string,"organization_id": string,"result_seconds"?: number,"sound"?: boolean,"template"?: string,"theme"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Update: {
+                    "class_id"?: string | null,"content"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"exit_pin_hash"?: string | null,"has_exit_pin"?: never,"id"?: string,"idle_seconds"?: number,"inputs"?: (string)[],"is_active"?: boolean,"layout"?: string,"mode"?: string,"name"?: string,"name_format"?: string,"organization_id"?: string,"result_seconds"?: number,"sound"?: boolean,"template"?: string,"theme"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "kiosks_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "kiosks_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"membership_requests": {
                   Row: {
                     "created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_reason": string | null,"details": NonNullable<Json>,"id": string,"organization_id": string,"requested_by": string | null,"status": Database["public"]['Enums']["approval_status"],"updated_at": string
@@ -521,6 +599,9 @@ isOneToOne: false
 "create_invite":
 { Args: { "invite_email": string,"invite_role": Database["public"]['Enums']["org_role"],"org": string }; Returns: Json
                            },
+"create_kiosk_pairing":
+{ Args: { "device_name": string,"kiosk": string }; Returns: Json
+                           },
 "dashboard_summary":
 { Args: { "day": string,"org": string }; Returns: Json
                            },
@@ -542,8 +623,32 @@ isOneToOne: false
 "import_students":
 { Args: { "create_classes"?: boolean,"file_name": string,"mode": string,"org": string,"rows": Json }; Returns: Json
                            },
+"kiosk_activity":
+{ Args: { "kiosk"?: string,"max_rows"?: number,"org": string }; Returns: Json
+                           },
+"kiosk_check_pin":
+{ Args: { "pin": string,"token": string }; Returns: boolean
+                           },
+"kiosk_claim_pairing":
+{ Args: { "code": string,"user_agent"?: string }; Returns: string
+                           },
+"kiosk_device_config":
+{ Args: { "token": string }; Returns: Json
+                           },
+"kiosk_overview":
+{ Args: { "org": string }; Returns: Json
+                           },
+"kiosk_scan":
+{ Args: { "at_time"?: string,"client_event": string,"code": string,"direction": string,"token": string }; Returns: Json
+                           },
+"kiosk_unpair":
+{ Args: { "token": string }; Returns: undefined
+                           },
 "list_absences":
 { Args: { "class"?: string,"from_date"?: string,"org": string,"page"?: number,"page_size"?: number,"search"?: string,"status_filter"?: string,"to_date"?: string }; Returns: Json
+                           },
+"pair_kiosk_device":
+{ Args: { "device_name": string,"kiosk": string,"user_agent"?: string }; Returns: string
                            },
 "rate_limit_hit":
 { Args: { "bucket": string,"max_hits": number,"window_seconds": number }; Returns: boolean
@@ -566,8 +671,14 @@ isOneToOne: false
 "revoke_invite":
 { Args: { "invite": string }; Returns: undefined
                            },
+"revoke_kiosk_device":
+{ Args: { "device": string }; Returns: undefined
+                           },
 "set_attendance":
 { Args: { "new_status": Database["public"]['Enums']["attendance_status"],"note"?: string,"reason"?: string,"session": string,"student_ids": (string)[],"update_note"?: boolean }; Returns: number
+                           },
+"set_kiosk_pin":
+{ Args: { "kiosk": string,"pin": string }; Returns: undefined
                            },
 "submit_absence":
 { Args: { "ip"?: string,"org": string,"payload": Json }; Returns: Json
