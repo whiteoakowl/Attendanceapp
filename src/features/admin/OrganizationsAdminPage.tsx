@@ -11,6 +11,7 @@ import { errorMessage } from '@/lib/errors'
 import { formatDate, formatDateTime, orgTypeLabel, ROLE_LABELS } from '@/lib/format'
 import { formatPhone } from '@/lib/phone'
 import { useAuth } from '@/app/auth'
+import { OrgBillingSection } from './OrgBillingSection'
 
 type Status = Enums<'approval_status'>
 type Filter = Status | 'all'
@@ -189,7 +190,7 @@ function OrganizationDrawer({ id, onClose }: { id: string | null; onClose: () =>
               ]} />
             </Section>
             <Section title="Subscription">
-              <p className="text-sm text-muted">Billing is not connected yet — subscription status appears here once Square billing ships (Phase 7).</p>
+              <OrgBillingSection key={d.org.id + d.org.updated_at} org={d.org} />
             </Section>
             <Section title={`Members (${d.members.length})`}>
               <ul className="divide-y divide-line rounded-panel border border-line">

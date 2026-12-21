@@ -1,7 +1,7 @@
 import {
   BarChart3, Building2, CalendarCheck, ClipboardList, CreditCard, FileInput, FileSpreadsheet, FormInput, History,
   IdCard, Inbox, LayoutDashboard, LayoutTemplate, MonitorSmartphone, Palette, Printer, ScanLine, Settings2,
-  ShieldCheck, Download, Users, UsersRound, CalendarDays, Wrench, type LucideIcon,
+  ShieldCheck, Tags, Download, Users, UsersRound, CalendarDays, Wrench, type LucideIcon,
 } from 'lucide-react'
 
 export interface NavItem {
@@ -70,14 +70,17 @@ export const NAV: NavGroup[] = [
     items: [
       { to: '/app/settings/organization', label: 'Organization', icon: Building2, phase: 1, minRole: 'admin' },
       { to: '/app/settings/staff', label: 'Staff & Permissions', icon: Settings2, phase: 1, minRole: 'admin' },
-      { to: '/app/settings/billing', label: 'Subscription & Billing', icon: CreditCard, phase: 7, minRole: 'owner' },
+      { to: '/app/settings/billing', label: 'Subscription & Billing', icon: CreditCard, phase: 1, minRole: 'admin' },
     ],
   },
 ]
 
 export const PLATFORM_NAV: NavGroup = {
   label: 'Platform',
-  items: [{ to: '/app/admin/organizations', label: 'Organizations', icon: ShieldCheck, phase: 1 }],
+  items: [
+    { to: '/app/admin/organizations', label: 'Organizations', icon: ShieldCheck, phase: 1 },
+    { to: '/app/admin/plans', label: 'Plans & Pricing', icon: Tags, phase: 1 },
+  ],
 }
 
 export const ALL_NAV_ITEMS = [...NAV, PLATFORM_NAV].flatMap((g) => g.items)

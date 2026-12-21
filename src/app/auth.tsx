@@ -3,11 +3,14 @@ import type { Session } from '@supabase/supabase-js'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import type { Enums } from '@/lib/supabase'
+import type { BillingSummary } from '@/features/billing/types'
 
 export interface Membership {
   member_id: string
   role: Enums<'org_role'>
-  organization: { id: string; name: string; slug: string; approval_status: Enums<'approval_status'>; timezone: string; logo_path: string | null }
+  organization: { id: string; name: string; slug: string; approval_status: Enums<'approval_status'>; timezone: string; logo_path: string | null
+    /** Present once the organization is approved. */
+    billing: BillingSummary | null }
 }
 export interface MyContext {
   profile: { id: string; email: string; full_name: string; phone: string | null } | null
@@ -76,14 +79,24 @@ export function useMyContext() {
     enabled: !!session,
     staleTime: 60_000,
     queryFn: async () => {
+      const key = `${CONTEXT_KEY}${session!.user.id}`
       const { data, error } = await supabase.rpc('get_my_context')
-      if (error) throw error
+      if (error) {
+        // Offline at startup: open the app with the last known account so offline check-in still works.
+        const cached = localStorage.getItem(key)
+        if (cached && (!navigator.onLine || /Failed to fetch|NetworkError|Load failed/i.test(error.message))) return JSON.parse(cached) as MyContext
+        throw error
+      }
+      localStorage.setItem(key, JSON.stringify(data))
       return data as unknown as MyContext
     },
   })
 }
 
+const CONTEXT_KEY = 'rc.me.'
+
 export async function signOut() {
   localStorage.removeItem('rc.currentOrg')
+  for (const k of Object.keys(localStorage)) if (k.startsWith(CONTEXT_KEY)) localStorage.removeItem(k)
   await supabase.auth.signOut()
 }

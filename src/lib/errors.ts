@@ -5,6 +5,8 @@ export function errorMessage(err: unknown): string {
   const e = err as { message?: string; code?: string; status?: number }
   const msg = e.message ?? ''
   if (e.code === '42501' && /permission denied/i.test(msg)) return 'You do not have permission to do that.'
+  // Writes are refused by row-level security when the organization is read-only (billing lapsed) or the role is too low.
+  if (/row-level security/i.test(msg)) return 'This change is not allowed. Your role may not permit it, or the organization is read-only because its subscription is inactive.'
   if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return 'Cannot reach the server. Check your internet connection.'
   if (/Invalid login credentials/i.test(msg)) return 'Email or password is incorrect.'
   if (/Email not confirmed/i.test(msg)) return 'Please verify your email address first — check your inbox.'

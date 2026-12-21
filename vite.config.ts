@@ -2,6 +2,8 @@ import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath } from 'node:url'
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { InlineConfig } from 'vitest/node'
 
@@ -40,11 +42,30 @@ function netlifyFunctionsDev(): Plugin {
   }
 }
 
+/**
+ * Build-only: emits /sw.js from src/pwa/sw.js with this build's id and the list of built code files to
+ * precache, so the installed app opens offline and updates on the next visit after a deploy.
+ */
+function rollcallServiceWorker(): Plugin {
+  return {
+    name: 'rollcall-service-worker',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const files = Object.keys(bundle).filter((f) => /\.(js|css|woff2)$/.test(f)).sort().map((f) => `/${f}`)
+      const id = createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 12)
+      const source = readFileSync(fileURLToPath(new URL('./src/pwa/sw.js', import.meta.url)), 'utf8')
+        .replace("'__BUILD_ID__'", JSON.stringify(id))
+        .replace('__PRECACHE__', JSON.stringify(files))
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source })
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => {
   // Make server-only variables from .env.local visible to functions in dev (never to the client bundle).
   Object.assign(process.env, loadEnv(mode, process.cwd(), ''))
   return {
-    plugins: [react(), tailwindcss(), netlifyFunctionsDev()],
+    plugins: [react(), tailwindcss(), netlifyFunctionsDev(), rollcallServiceWorker()],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     server: { port: 5173, strictPort: true, host: 'localhost' },
     build: {

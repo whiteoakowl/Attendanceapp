@@ -24,7 +24,9 @@ export function AppGate({ children }: { children: ReactNode }) {
   if (me.error || !me.data) {
     return (
       <div className="mx-auto max-w-md p-6">
-        <Alert tone="danger" title="Could not load your account">{errorMessage(me.error)}</Alert>
+        <Alert tone="danger" title="Could not load your account">
+          {navigator.onLine ? errorMessage(me.error) : 'You are offline. Connect to the internet to load your account.'}
+        </Alert>
         <Button className="mt-3" onClick={() => me.refetch()}>Retry</Button>
       </div>
     )

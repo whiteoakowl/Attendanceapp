@@ -179,6 +179,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"billing_events": {
+                  Row: {
+                    "error": string | null,"event_id": string,"organization_id": string | null,"payload": NonNullable<Json>,"processed_at": string | null,"received_at": string,"type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "error"?: string | null,"event_id": string,"organization_id"?: string | null,"payload": NonNullable<Json>,"processed_at"?: string | null,"received_at"?: string,"type": string
+                  }
+                  Update: {
+                    "error"?: string | null,"event_id"?: string,"organization_id"?: string | null,"payload"?: NonNullable<Json>,"processed_at"?: string | null,"received_at"?: string,"type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "billing_events_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"billing_payments": {
+                  Row: {
+                    "amount_cents": number | null,"created_at": string,"currency": string | null,"due_date": string | null,"id": string,"invoice_number": string | null,"organization_id": string,"paid_at": string | null,"public_url": string | null,"square_invoice_id": string,"square_subscription_id": string | null,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents"?: number | null,"created_at"?: string,"currency"?: string | null,"due_date"?: string | null,"id"?: string,"invoice_number"?: string | null,"organization_id": string,"paid_at"?: string | null,"public_url"?: string | null,"square_invoice_id": string,"square_subscription_id"?: string | null,"status": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_cents"?: number | null,"created_at"?: string,"currency"?: string | null,"due_date"?: string | null,"id"?: string,"invoice_number"?: string | null,"organization_id"?: string,"paid_at"?: string | null,"public_url"?: string | null,"square_invoice_id"?: string,"square_subscription_id"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "billing_payments_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"check_in_events": {
                   Row: {
                     "actor_user_id": string | null,"client_event_id": string,"created_at": string,"direction": string,"id": number,"kiosk_id": string | null,"occurred_at": string,"organization_id": string,"record_id": string | null,"result": NonNullable<Json>,"scanned_code": string,"session_id": string | null,"source": string,"student_id": string | null
@@ -489,14 +529,14 @@ isOneToOne: false
                   ]
                 },"organizations": {
                   Row: {
-                    "address_line1": string | null,"address_line2": string | null,"approval_status": Database["public"]['Enums']["approval_status"],"approved_at": string | null,"city": string | null,"contact_email": string,"contact_name": string,"contact_phone": string | null,"country": string,"created_at": string,"created_by": string | null,"day_start_time": string,"deleted_at": string | null,"id": string,"late_after_minutes": number,"logo_path": string | null,"name": string,"org_type": string,"postal_code": string | null,"region": string | null,"slug": string,"sms_opt_in": boolean,"suspended_at": string | null,"timezone": string,"updated_at": string,"website": string | null
+                    "address_line1": string | null,"address_line2": string | null,"approval_status": Database["public"]['Enums']["approval_status"],"approved_at": string | null,"billing_exempt": boolean,"city": string | null,"contact_email": string,"contact_name": string,"contact_phone": string | null,"country": string,"created_at": string,"created_by": string | null,"day_start_time": string,"deleted_at": string | null,"id": string,"late_after_minutes": number,"logo_path": string | null,"name": string,"org_type": string,"postal_code": string | null,"region": string | null,"slug": string,"sms_opt_in": boolean,"suspended_at": string | null,"timezone": string,"trial_ends_at": string | null,"trial_started_at": string | null,"updated_at": string,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address_line1"?: string | null,"address_line2"?: string | null,"approval_status"?: Database["public"]['Enums']["approval_status"],"approved_at"?: string | null,"city"?: string | null,"contact_email"?: string,"contact_name"?: string,"contact_phone"?: string | null,"country"?: string,"created_at"?: string,"created_by"?: string | null,"day_start_time"?: string,"deleted_at"?: string | null,"id"?: string,"late_after_minutes"?: number,"logo_path"?: string | null,"name": string,"org_type"?: string,"postal_code"?: string | null,"region"?: string | null,"slug": string,"sms_opt_in"?: boolean,"suspended_at"?: string | null,"timezone"?: string,"updated_at"?: string,"website"?: string | null
+                    "address_line1"?: string | null,"address_line2"?: string | null,"approval_status"?: Database["public"]['Enums']["approval_status"],"approved_at"?: string | null,"billing_exempt"?: boolean,"city"?: string | null,"contact_email"?: string,"contact_name"?: string,"contact_phone"?: string | null,"country"?: string,"created_at"?: string,"created_by"?: string | null,"day_start_time"?: string,"deleted_at"?: string | null,"id"?: string,"late_after_minutes"?: number,"logo_path"?: string | null,"name": string,"org_type"?: string,"postal_code"?: string | null,"region"?: string | null,"slug": string,"sms_opt_in"?: boolean,"suspended_at"?: string | null,"timezone"?: string,"trial_ends_at"?: string | null,"trial_started_at"?: string | null,"updated_at"?: string,"website"?: string | null
                   }
                   Update: {
-                    "address_line1"?: string | null,"address_line2"?: string | null,"approval_status"?: Database["public"]['Enums']["approval_status"],"approved_at"?: string | null,"city"?: string | null,"contact_email"?: string,"contact_name"?: string,"contact_phone"?: string | null,"country"?: string,"created_at"?: string,"created_by"?: string | null,"day_start_time"?: string,"deleted_at"?: string | null,"id"?: string,"late_after_minutes"?: number,"logo_path"?: string | null,"name"?: string,"org_type"?: string,"postal_code"?: string | null,"region"?: string | null,"slug"?: string,"sms_opt_in"?: boolean,"suspended_at"?: string | null,"timezone"?: string,"updated_at"?: string,"website"?: string | null
+                    "address_line1"?: string | null,"address_line2"?: string | null,"approval_status"?: Database["public"]['Enums']["approval_status"],"approved_at"?: string | null,"billing_exempt"?: boolean,"city"?: string | null,"contact_email"?: string,"contact_name"?: string,"contact_phone"?: string | null,"country"?: string,"created_at"?: string,"created_by"?: string | null,"day_start_time"?: string,"deleted_at"?: string | null,"id"?: string,"late_after_minutes"?: number,"logo_path"?: string | null,"name"?: string,"org_type"?: string,"postal_code"?: string | null,"region"?: string | null,"slug"?: string,"sms_opt_in"?: boolean,"suspended_at"?: string | null,"timezone"?: string,"trial_ends_at"?: string | null,"trial_started_at"?: string | null,"updated_at"?: string,"website"?: string | null
                   }
                   Relationships: [
                     
@@ -511,6 +551,20 @@ isOneToOne: false
                   }
                   Update: {
                     "created_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"platform_settings": {
+                  Row: {
+                    "default_trial_days": number,"grace_days": number,"id": boolean,"require_payment": boolean,"support_email": string | null,"support_phone": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "default_trial_days"?: number,"grace_days"?: number,"id"?: boolean,"require_payment"?: boolean,"support_email"?: string | null,"support_phone"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "default_trial_days"?: number,"grace_days"?: number,"id"?: boolean,"require_payment"?: boolean,"support_email"?: string | null,"support_phone"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -549,6 +603,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"subscription_plans": {
+                  Row: {
+                    "annual_price_cents": number | null,"created_at": string,"currency": string,"description": string,"features": (string)[],"id": string,"is_active": boolean,"is_featured": boolean,"member_limit": number | null,"monthly_price_cents": number | null,"name": string,"organization_limit": number | null,"promo_annual_price_cents": number | null,"promo_ends_at": string | null,"promo_label": string | null,"promo_monthly_price_cents": number | null,"sort": number,"square_plan_id": string | null,"square_synced_at": string | null,"square_variations": NonNullable<Json>,"trial_days": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "annual_price_cents"?: number | null,"created_at"?: string,"currency"?: string,"description"?: string,"features"?: (string)[],"id"?: string,"is_active"?: boolean,"is_featured"?: boolean,"member_limit"?: number | null,"monthly_price_cents"?: number | null,"name": string,"organization_limit"?: number | null,"promo_annual_price_cents"?: number | null,"promo_ends_at"?: string | null,"promo_label"?: string | null,"promo_monthly_price_cents"?: number | null,"sort"?: number,"square_plan_id"?: string | null,"square_synced_at"?: string | null,"square_variations"?: NonNullable<Json>,"trial_days"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "annual_price_cents"?: number | null,"created_at"?: string,"currency"?: string,"description"?: string,"features"?: (string)[],"id"?: string,"is_active"?: boolean,"is_featured"?: boolean,"member_limit"?: number | null,"monthly_price_cents"?: number | null,"name"?: string,"organization_limit"?: number | null,"promo_annual_price_cents"?: number | null,"promo_ends_at"?: string | null,"promo_label"?: string | null,"promo_monthly_price_cents"?: number | null,"sort"?: number,"square_plan_id"?: string | null,"square_synced_at"?: string | null,"square_variations"?: NonNullable<Json>,"trial_days"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"subscriptions": {
+                  Row: {
+                    "billing_interval": string | null,"canceled_date": string | null,"card_brand": string | null,"card_exp": string | null,"card_last4": string | null,"created_at": string,"currency": string | null,"current_period_end": string | null,"last_synced_at": string | null,"organization_id": string,"past_due_since": string | null,"plan_id": string | null,"price_cents": number | null,"promo": boolean,"square_card_id": string | null,"square_customer_id": string | null,"square_subscription_id": string | null,"square_variation_id": string | null,"start_date": string | null,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "billing_interval"?: string | null,"canceled_date"?: string | null,"card_brand"?: string | null,"card_exp"?: string | null,"card_last4"?: string | null,"created_at"?: string,"currency"?: string | null,"current_period_end"?: string | null,"last_synced_at"?: string | null,"organization_id": string,"past_due_since"?: string | null,"plan_id"?: string | null,"price_cents"?: number | null,"promo"?: boolean,"square_card_id"?: string | null,"square_customer_id"?: string | null,"square_subscription_id"?: string | null,"square_variation_id"?: string | null,"start_date"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "billing_interval"?: string | null,"canceled_date"?: string | null,"card_brand"?: string | null,"card_exp"?: string | null,"card_last4"?: string | null,"created_at"?: string,"currency"?: string | null,"current_period_end"?: string | null,"last_synced_at"?: string | null,"organization_id"?: string,"past_due_since"?: string | null,"plan_id"?: string | null,"price_cents"?: number | null,"promo"?: boolean,"square_card_id"?: string | null,"square_customer_id"?: string | null,"square_subscription_id"?: string | null,"square_variation_id"?: string | null,"start_date"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "subscriptions_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: true
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "subscriptions_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "subscription_plans"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"user_profiles": {
                   Row: {
                     "created_at": string,"email": string,"full_name": string,"id": string,"phone": string | null,"terms_accepted_at": string | null,"terms_version": string | null,"updated_at": string
@@ -581,6 +675,12 @@ isOneToOne: false
 "accept_invite":
 { Args: { "token": string }; Returns: string
                            },
+"admin_billing_list":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_set_billing":
+{ Args: { "exempt": boolean,"org": string,"trial_ends": string }; Returns: undefined
+                           },
 "admin_set_organization_status":
 { Args: { "new_status": Database["public"]['Enums']["approval_status"],"org": string,"reason"?: string }; Returns: Json
                            },
@@ -589,6 +689,12 @@ isOneToOne: false
                            },
 "attendance_history":
 { Args: { "change_source"?: string,"class"?: string,"from_date": string,"org": string,"overall_only"?: boolean,"page"?: number,"page_size"?: number,"search"?: string,"to_date": string }; Returns: Json
+                           },
+"billing_caller_context":
+{ Args: { "org": string }; Returns: Json
+                           },
+"billing_overview":
+{ Args: { "org": string }; Returns: Json
                            },
 "check_in_out":
 { Args: { "class"?: string,"client_event_id"?: string,"code": string,"direction": string,"occurred_at"?: string,"org": string,"source"?: string }; Returns: Json
@@ -649,6 +755,9 @@ isOneToOne: false
                            },
 "pair_kiosk_device":
 { Args: { "device_name": string,"kiosk": string,"user_agent"?: string }; Returns: string
+                           },
+"public_plans":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "rate_limit_hit":
 { Args: { "bucket": string,"max_hits": number,"window_seconds": number }; Returns: boolean

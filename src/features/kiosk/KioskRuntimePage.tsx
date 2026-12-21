@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { InstallAppButton, registerServiceWorker } from '@/pwa/pwa'
 import { Link } from 'react-router'
 import { Delete, Expand, MonitorSmartphone, Pause, Play, Unplug } from 'lucide-react'
 import { publicLogoUrl } from '@/lib/supabase'
@@ -19,7 +20,15 @@ import { OUTCOME_TONE, withDefaults, type DeviceKiosk, type ScanResult } from '.
 export function KioskRuntimePage() {
   const [token, setToken] = useState(() => deviceToken.get())
   const [notice, setNotice] = useState<string | null>(null)
-  useEffect(() => { document.title = 'Kiosk' }, [])
+  useEffect(() => {
+    document.title = 'Kiosk'
+    // Installing from this page creates a full-screen kiosk app that opens straight to /kiosk.
+    const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
+    const prev = link?.getAttribute('href')
+    link?.setAttribute('href', '/kiosk.webmanifest')
+    registerServiceWorker()
+    return () => { if (link && prev) link.setAttribute('href', prev) }
+  }, [])
 
   const unpaired = useCallback((message: string) => {
     deviceToken.clear()
@@ -346,6 +355,7 @@ function PairScreen({ notice, onPaired }: { notice: string | null; onPaired: (to
         {error && <p className="mt-2 text-sm text-danger">{error}</p>}
         <Button type="submit" variant="primary" className="mt-3 w-full" disabled={code.length < 8} loading={busy}>Pair device</Button>
         <p className="mt-4 text-xs text-muted">Signed in as an admin on this device? Open <Link className="text-accent hover:underline" to="/app/kiosk">Kiosk Dashboard</Link> and choose <b>Launch on this device</b>.</p>
+        <InstallAppButton className="mt-2 w-full justify-center" />
       </form>
     </div>
   )

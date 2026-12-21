@@ -7,6 +7,8 @@ import { IconButton, Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, Menu
 import { NAV, PLATFORM_NAV, type NavGroup } from '../nav'
 import { signOut, useMyContext } from '../auth'
 import { hasRole, useOrg } from '../org'
+import { BillingBanner } from '@/features/billing/BillingBanner'
+import { InstallAppButton, OfflineBanner, registerServiceWorker } from '@/pwa/pwa'
 
 const COLLAPSE_KEY = 'rc.sidebarCollapsed'
 
@@ -26,6 +28,7 @@ export function AppShell() {
     setMobileOpen(false)
   }
   useEffect(() => localStorage.setItem(COLLAPSE_KEY, collapsed ? '1' : '0'), [collapsed])
+  useEffect(registerServiceWorker, [])
 
   const groups: NavGroup[] = [
     ...(current ? NAV.map((g) => ({ ...g, items: g.items.filter((i) => !i.minRole || hasRole(current, i.minRole)) })).filter((g) => g.items.length) : []),
@@ -101,8 +104,11 @@ export function AppShell() {
         <header data-app-chrome className="flex h-12 shrink-0 items-center gap-2 border-b border-line bg-surface px-3 lg:px-4">
           <IconButton label="Open menu" className="lg:hidden" icon={<MenuIcon className="size-4" />} onClick={() => setMobileOpen(true)} />
           <div className="min-w-0 flex-1" />
+          <InstallAppButton className="hidden sm:inline-flex" />
           <UserMenu />
         </header>
+        <OfflineBanner />
+        <BillingBanner />
         {fullBleed ? <main className="min-h-0 flex-1 overflow-hidden"><Outlet /></main> : (
           <main className="min-h-0 flex-1 overflow-y-auto">
             <div className="mx-auto w-full max-w-[1600px] px-3 py-4 sm:px-4 lg:px-6">
