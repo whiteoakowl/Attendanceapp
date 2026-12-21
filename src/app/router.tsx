@@ -30,6 +30,7 @@ export const router = createBrowserRouter([
   { path: '/auth/callback', ...page(() => import('@/features/auth/AuthCallbackPage'), 'AuthCallbackPage') },
   { path: '/forgot-password', ...page(() => import('@/features/auth/ForgotPasswordPage'), 'ForgotPasswordPage') },
   { path: '/reset-password', ...page(() => import('@/features/auth/ResetPasswordPage'), 'ResetPasswordPage') },
+  { path: '/absence/:slug', ...page(() => import('@/features/absences/PublicAbsencePage'), 'PublicAbsencePage') },
   { path: '/invite/:token', ...page(() => import('@/features/onboarding/AcceptInvitePage'), 'AcceptInvitePage') },
   { path: '/terms', ...lazy(() => import('@/features/legal/LegalPage').then((m) => ({ Component: () => <m.LegalPage kind="terms" /> }))) },
   { path: '/privacy', ...lazy(() => import('@/features/legal/LegalPage').then((m) => ({ Component: () => <m.LegalPage kind="privacy" /> }))) },
@@ -48,6 +49,15 @@ export const router = createBrowserRouter([
           { path: 'overall', ...page(() => import('@/features/attendance/ClassAttendancePage'), 'OverallAttendancePage') },
           { path: 'history', ...page(() => import('@/features/attendance/HistoryPage'), 'HistoryPage') },
           { path: 'check-in', element: <RequireRole min="staff"><Outlet /></RequireRole>, children: [{ index: true, ...page(() => import('@/features/checkin/CheckInPage'), 'CheckInPage') }] },
+        ],
+      },
+      {
+        path: 'absences',
+        children: [
+          { index: true, element: <Navigate to="submissions" replace /> },
+          { path: 'form', element: <RequireRole min="admin"><Outlet /></RequireRole>, children: [{ index: true, ...page(() => import('@/features/absences/AbsenceFormBuilderPage'), 'AbsenceFormBuilderPage') }] },
+          { path: 'submissions', ...page(() => import('@/features/absences/AbsenceListPage'), 'AbsenceSubmissionsPage') },
+          { path: 'log', ...page(() => import('@/features/absences/AbsenceListPage'), 'AbsenceLogPage') },
         ],
       },
       {

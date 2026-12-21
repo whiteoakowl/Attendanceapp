@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
-const FORBIDDEN = ['SUPABASE_SERVICE_ROLE_KEY', 'TELNYX_API_KEY', 'SQUARE_ACCESS_TOKEN', 'SQUARE_WEBHOOK_SIGNATURE_KEY', '"role":"service_role"']
+const FORBIDDEN = ['SUPABASE_SERVICE_ROLE_KEY', 'TELNYX_API_KEY', 'FORM_TOKEN_SECRET', 'TURNSTILE_SECRET_KEY', 'SQUARE_ACCESS_TOKEN', 'SQUARE_WEBHOOK_SIGNATURE_KEY', '"role":"service_role"']
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]))
 const hits = []
 for (const file of walk('dist')) {

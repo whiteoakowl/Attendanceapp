@@ -36,9 +36,9 @@ export const NAV: NavGroup[] = [
   {
     label: 'Absences',
     items: [
-      { to: '/app/absences/form', label: 'Absence Form Builder', icon: FormInput, phase: 3, minRole: 'admin' },
-      { to: '/app/absences/submissions', label: 'Absence Submissions', icon: Inbox, phase: 3 },
-      { to: '/app/absences/log', label: 'Absence Log', icon: CalendarCheck, phase: 3 },
+      { to: '/app/absences/form', label: 'Absence Form Builder', icon: FormInput, phase: 1, minRole: 'admin' },
+      { to: '/app/absences/submissions', label: 'Absence Submissions', icon: Inbox, phase: 1 },
+      { to: '/app/absences/log', label: 'Absence Log', icon: CalendarCheck, phase: 1 },
     ],
   },
   {
