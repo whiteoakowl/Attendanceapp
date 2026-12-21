@@ -15,22 +15,22 @@ export interface NavItem {
 export interface NavGroup { label: string; items: NavItem[] }
 
 export const NAV: NavGroup[] = [
-  { label: 'Dashboard', items: [{ to: '/app', label: 'Overview', icon: LayoutDashboard, phase: 2 }] },
+  { label: 'Dashboard', items: [{ to: '/app', label: 'Overview', icon: LayoutDashboard, phase: 1 }] },
   {
     label: 'Attendance',
     items: [
-      { to: '/app/attendance/classes', label: 'Class Attendance', icon: FileSpreadsheet, phase: 2 },
-      { to: '/app/attendance/overall', label: 'Overall Group', icon: UsersRound, phase: 2 },
-      { to: '/app/attendance/check-in', label: 'Check In / Out', icon: ScanLine, phase: 2, minRole: 'staff' },
-      { to: '/app/attendance/history', label: 'Attendance History', icon: History, phase: 2 },
+      { to: '/app/attendance/classes', label: 'Class Attendance', icon: FileSpreadsheet, phase: 1 },
+      { to: '/app/attendance/overall', label: 'Overall Group', icon: UsersRound, phase: 1 },
+      { to: '/app/attendance/check-in', label: 'Check In / Out', icon: ScanLine, phase: 1, minRole: 'staff' },
+      { to: '/app/attendance/history', label: 'Attendance History', icon: History, phase: 1 },
     ],
   },
   {
     label: 'Members',
     items: [
-      { to: '/app/members', label: 'Member Roster', icon: Users, phase: 2 },
-      { to: '/app/members/classes', label: 'Class Rosters', icon: ClipboardList, phase: 2 },
-      { to: '/app/members/import', label: 'Import Members', icon: FileInput, phase: 2, minRole: 'staff' },
+      { to: '/app/members', label: 'Member Roster', icon: Users, phase: 1 },
+      { to: '/app/members/classes', label: 'Class Rosters', icon: ClipboardList, phase: 1 },
+      { to: '/app/members/import', label: 'Import Members', icon: FileInput, phase: 1, minRole: 'staff' },
     ],
   },
   {

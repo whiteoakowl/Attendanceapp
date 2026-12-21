@@ -39,6 +39,25 @@ export const router = createBrowserRouter([
     element: <RequireSession><AppGate><AppShell /></AppGate></RequireSession>,
     children: [
       ...plannedRoutes,
+      { index: true, ...page(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage') },
+      {
+        path: 'attendance',
+        children: [
+          { index: true, element: <Navigate to="classes" replace /> },
+          { path: 'classes', ...page(() => import('@/features/attendance/ClassAttendancePage'), 'ClassAttendancePage') },
+          { path: 'overall', ...page(() => import('@/features/attendance/ClassAttendancePage'), 'OverallAttendancePage') },
+          { path: 'history', ...page(() => import('@/features/attendance/HistoryPage'), 'HistoryPage') },
+          { path: 'check-in', element: <RequireRole min="staff"><Outlet /></RequireRole>, children: [{ index: true, ...page(() => import('@/features/checkin/CheckInPage'), 'CheckInPage') }] },
+        ],
+      },
+      {
+        path: 'members',
+        children: [
+          { index: true, ...page(() => import('@/features/members/MemberRosterPage'), 'MemberRosterPage') },
+          { path: 'classes', ...page(() => import('@/features/members/ClassRostersPage'), 'ClassRostersPage') },
+          { path: 'import', element: <RequireRole min="staff"><Outlet /></RequireRole>, children: [{ index: true, ...page(() => import('@/features/members/ImportPage'), 'ImportPage') }] },
+        ],
+      },
       { path: 'profile', ...page(() => import('@/features/settings/ProfilePage'), 'ProfilePage') },
       {
         path: 'settings',

@@ -23,7 +23,91 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "audit_logs": {
+            "attendance_record_changes": {
+                  Row: {
+                    "changed_at": string,"changed_by": string | null,"id": number,"new_check_in_at": string | null,"new_check_out_at": string | null,"new_note": string | null,"new_status": Database["public"]['Enums']["attendance_status"],"old_check_in_at": string | null,"old_check_out_at": string | null,"old_note": string | null,"old_status": Database["public"]['Enums']["attendance_status"] | null,"organization_id": string,"reason": string | null,"record_id": string,"session_id": string,"source": string | null,"student_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "changed_at"?: string,"changed_by"?: string | null,"id"?: never,"new_check_in_at"?: string | null,"new_check_out_at"?: string | null,"new_note"?: string | null,"new_status": Database["public"]['Enums']["attendance_status"],"old_check_in_at"?: string | null,"old_check_out_at"?: string | null,"old_note"?: string | null,"old_status"?: Database["public"]['Enums']["attendance_status"] | null,"organization_id": string,"reason"?: string | null,"record_id": string,"session_id": string,"source"?: string | null,"student_id": string
+                  }
+                  Update: {
+                    "changed_at"?: string,"changed_by"?: string | null,"id"?: never,"new_check_in_at"?: string | null,"new_check_out_at"?: string | null,"new_note"?: string | null,"new_status"?: Database["public"]['Enums']["attendance_status"],"old_check_in_at"?: string | null,"old_check_out_at"?: string | null,"old_note"?: string | null,"old_status"?: Database["public"]['Enums']["attendance_status"] | null,"organization_id"?: string,"reason"?: string | null,"record_id"?: string,"session_id"?: string,"source"?: string | null,"student_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attendance_record_changes_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_record_changes_record_id_fkey"
+      columns: ["record_id"]
+isOneToOne: false
+      referencedRelation: "attendance_records"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"attendance_records": {
+                  Row: {
+                    "check_in_at": string | null,"check_in_source": string | null,"check_out_at": string | null,"check_out_source": string | null,"checked_in_by": string | null,"checked_out_by": string | null,"created_at": string,"id": string,"kiosk_id": string | null,"note": string | null,"organization_id": string,"session_id": string,"status": Database["public"]['Enums']["attendance_status"],"student_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "check_in_at"?: string | null,"check_in_source"?: string | null,"check_out_at"?: string | null,"check_out_source"?: string | null,"checked_in_by"?: string | null,"checked_out_by"?: string | null,"created_at"?: string,"id"?: string,"kiosk_id"?: string | null,"note"?: string | null,"organization_id": string,"session_id": string,"status"?: Database["public"]['Enums']["attendance_status"],"student_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "check_in_at"?: string | null,"check_in_source"?: string | null,"check_out_at"?: string | null,"check_out_source"?: string | null,"checked_in_by"?: string | null,"checked_out_by"?: string | null,"created_at"?: string,"id"?: string,"kiosk_id"?: string | null,"note"?: string | null,"organization_id"?: string,"session_id"?: string,"status"?: Database["public"]['Enums']["attendance_status"],"student_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attendance_records_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_records_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "attendance_sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_records_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"attendance_sessions": {
+                  Row: {
+                    "class_id": string | null,"created_at": string,"created_by": string | null,"id": string,"late_after_minutes": number,"notes": string | null,"organization_id": string,"session_date": string,"start_time": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "class_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"late_after_minutes": number,"notes"?: string | null,"organization_id": string,"session_date": string,"start_time": string
+                  }
+                  Update: {
+                    "class_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"late_after_minutes"?: number,"notes"?: string | null,"organization_id"?: string,"session_date"?: string,"start_time"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attendance_sessions_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_sessions_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_logs": {
                   Row: {
                     "action": string,"actor_id": string | null,"created_at": string,"details": NonNullable<Json>,"entity": string,"entity_id": string | null,"id": number,"organization_id": string | null
                   }
@@ -37,6 +121,116 @@ export type Database = {
                   Relationships: [
                     {
       foreignKeyName: "audit_logs_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"check_in_events": {
+                  Row: {
+                    "actor_user_id": string | null,"client_event_id": string,"created_at": string,"direction": string,"id": number,"kiosk_id": string | null,"occurred_at": string,"organization_id": string,"record_id": string | null,"result": NonNullable<Json>,"scanned_code": string,"session_id": string | null,"source": string,"student_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_user_id"?: string | null,"client_event_id": string,"created_at"?: string,"direction": string,"id"?: never,"kiosk_id"?: string | null,"occurred_at": string,"organization_id": string,"record_id"?: string | null,"result": NonNullable<Json>,"scanned_code": string,"session_id"?: string | null,"source": string,"student_id"?: string | null
+                  }
+                  Update: {
+                    "actor_user_id"?: string | null,"client_event_id"?: string,"created_at"?: string,"direction"?: string,"id"?: never,"kiosk_id"?: string | null,"occurred_at"?: string,"organization_id"?: string,"record_id"?: string | null,"result"?: NonNullable<Json>,"scanned_code"?: string,"session_id"?: string | null,"source"?: string,"student_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "check_in_events_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "check_in_events_record_id_fkey"
+      columns: ["record_id"]
+isOneToOne: false
+      referencedRelation: "attendance_records"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "check_in_events_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "attendance_sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "check_in_events_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"class_enrollments": {
+                  Row: {
+                    "class_id": string,"created_at": string,"id": string,"organization_id": string,"student_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "class_id": string,"created_at"?: string,"id"?: string,"organization_id": string,"student_id": string
+                  }
+                  Update: {
+                    "class_id"?: string,"created_at"?: string,"id"?: string,"organization_id"?: string,"student_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "class_enrollments_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_enrollments_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_enrollments_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"classes": {
+                  Row: {
+                    "archived_at": string | null,"color": string,"created_at": string,"description": string | null,"end_time": string | null,"id": string,"late_after_minutes": number | null,"location": string | null,"meeting_days": (number)[],"name": string,"organization_id": string,"start_time": string | null,"teacher": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"color"?: string,"created_at"?: string,"description"?: string | null,"end_time"?: string | null,"id"?: string,"late_after_minutes"?: number | null,"location"?: string | null,"meeting_days"?: (number)[],"name": string,"organization_id": string,"start_time"?: string | null,"teacher"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"color"?: string,"created_at"?: string,"description"?: string | null,"end_time"?: string | null,"id"?: string,"late_after_minutes"?: number | null,"location"?: string | null,"meeting_days"?: (number)[],"name"?: string,"organization_id"?: string,"start_time"?: string | null,"teacher"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "classes_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"import_batches": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"file_name": string,"id": string,"organization_id": string,"summary": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"file_name": string,"id"?: string,"organization_id": string,"summary"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"file_name"?: string,"id"?: string,"organization_id"?: string,"summary"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "import_batches_organization_id_fkey"
       columns: ["organization_id"]
 isOneToOne: false
       referencedRelation: "organizations"
@@ -171,6 +365,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"students": {
+                  Row: {
+                    "barcode_value": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"email": string | null,"first_name": string,"grade": string | null,"guardian_email": string | null,"guardian_name": string | null,"guardian_phone": string | null,"id": string,"last_name": string,"notes": string | null,"organization_id": string,"preferred_name": string | null,"status": Database["public"]['Enums']["student_status"],"student_code": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "barcode_value": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"email"?: string | null,"first_name": string,"grade"?: string | null,"guardian_email"?: string | null,"guardian_name"?: string | null,"guardian_phone"?: string | null,"id"?: string,"last_name": string,"notes"?: string | null,"organization_id": string,"preferred_name"?: string | null,"status"?: Database["public"]['Enums']["student_status"],"student_code": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "barcode_value"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"email"?: string | null,"first_name"?: string,"grade"?: string | null,"guardian_email"?: string | null,"guardian_name"?: string | null,"guardian_phone"?: string | null,"id"?: string,"last_name"?: string,"notes"?: string | null,"organization_id"?: string,"preferred_name"?: string | null,"status"?: Database["public"]['Enums']["student_status"],"student_code"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "students_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"user_profiles": {
                   Row: {
                     "created_at": string,"email": string,"full_name": string,"id": string,"phone": string | null,"terms_accepted_at": string | null,"terms_version": string | null,"updated_at": string
@@ -197,14 +411,38 @@ isOneToOne: false
 "admin_set_organization_status":
 { Args: { "new_status": Database["public"]['Enums']["approval_status"],"org": string,"reason"?: string }; Returns: Json
                            },
+"attendance_grid":
+{ Args: { "class": string,"from_date": string,"org": string,"to_date": string }; Returns: Json
+                           },
+"attendance_history":
+{ Args: { "change_source"?: string,"class"?: string,"from_date": string,"org": string,"overall_only"?: boolean,"page"?: number,"page_size"?: number,"search"?: string,"to_date": string }; Returns: Json
+                           },
+"check_in_out":
+{ Args: { "class"?: string,"client_event_id"?: string,"code": string,"direction": string,"occurred_at"?: string,"org": string,"source"?: string }; Returns: Json
+                           },
+"create_attendance_session":
+{ Args: { "class"?: string,"org": string,"session_date": string }; Returns: string
+                           },
 "create_invite":
 { Args: { "invite_email": string,"invite_role": Database["public"]['Enums']["org_role"],"org": string }; Returns: Json
+                           },
+"dashboard_summary":
+{ Args: { "day": string,"org": string }; Returns: Json
+                           },
+"delete_attendance_session":
+{ Args: { "session": string }; Returns: undefined
+                           },
+"duplicate_class":
+{ Args: { "class": string,"include_students"?: boolean,"new_name": string }; Returns: string
                            },
 "get_invite":
 { Args: { "token": string }; Returns: Json
                            },
 "get_my_context":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"import_students":
+{ Args: { "create_classes"?: boolean,"file_name": string,"mode": string,"org": string,"rows": Json }; Returns: Json
                            },
 "register_organization":
 { Args: { "registration": Json }; Returns: string
@@ -215,12 +453,18 @@ isOneToOne: false
 "revoke_invite":
 { Args: { "invite": string }; Returns: undefined
                            },
+"set_attendance":
+{ Args: { "new_status": Database["public"]['Enums']["attendance_status"],"note"?: string,"reason"?: string,"session": string,"student_ids": (string)[],"update_note"?: boolean }; Returns: number
+                           },
+"undo_check_out":
+{ Args: { "reason"?: string,"session": string,"student": string }; Returns: undefined
+                           },
 "update_member":
 { Args: { "member": string,"new_role": Database["public"]['Enums']["org_role"],"new_status": Database["public"]['Enums']["member_status"] }; Returns: undefined
                            }
           }
           Enums: {
-            "approval_status": "pending"|"approved"|"denied"|"suspended","member_status": "active"|"disabled","org_role": "viewer"|"staff"|"admin"|"owner"
+            "approval_status": "pending"|"approved"|"denied"|"suspended","attendance_status": "present"|"late"|"absent"|"not_checked_in","member_status": "active"|"disabled","org_role": "viewer"|"staff"|"admin"|"owner","student_status": "active"|"inactive"|"archived"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -340,7 +584,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "approval_status": ["pending", "approved", "denied", "suspended"],"member_status": ["active", "disabled"],"org_role": ["viewer", "staff", "admin", "owner"]
+            "approval_status": ["pending", "approved", "denied", "suspended"],"attendance_status": ["present", "late", "absent", "not_checked_in"],"member_status": ["active", "disabled"],"org_role": ["viewer", "staff", "admin", "owner"],"student_status": ["active", "inactive", "archived"]
           }
         }
 } as const
