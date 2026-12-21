@@ -1,17 +1,12 @@
 import { createBrowserRouter, Navigate, Outlet } from 'react-router'
 import { AppShell } from './layouts/AppShell'
 import { AppGate, RequirePlatformAdmin, RequireRole, RequireSession } from './guards'
-import { PlannedPage } from './PlannedPage'
-import { NAV } from './nav'
+import { NotFoundPage } from './NotFoundPage'
 
 // Every screen is code-split so the first load only carries the shell and auth client.
 const lazy = (load: () => Promise<{ Component: React.ComponentType }>) => ({ lazy: load })
 const page = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) =>
   lazy(() => load().then((m) => ({ Component: m[name] })))
-
-const plannedRoutes = NAV.flatMap((g) => g.items)
-  .filter((i) => i.phase > 1)
-  .map((i) => ({ path: i.to.replace(/^\/app\/?/, '') || undefined, index: i.to === '/app' ? true : undefined, element: <PlannedPage /> }))
 
 export const router = createBrowserRouter([
   { path: '/', ...page(() => import('@/features/marketing/HomePage'), 'HomePage') },
@@ -31,7 +26,6 @@ export const router = createBrowserRouter([
     path: '/app',
     element: <RequireSession><AppGate><AppShell /></AppGate></RequireSession>,
     children: [
-      ...plannedRoutes,
       { index: true, ...page(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage') },
       {
         path: 'attendance',
@@ -107,7 +101,7 @@ export const router = createBrowserRouter([
           { path: 'plans', ...page(() => import('@/features/admin/PlansAdminPage'), 'PlansAdminPage') },
         ],
       },
-      { path: '*', element: <PlannedPage /> },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },

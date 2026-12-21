@@ -228,6 +228,7 @@ try {
   await o.reload()
   await o.getByTestId('billing-banner').waitFor()
   check(await o.getByTestId('billing-banner').getAttribute('data-state') === 'past_due', 'app banner warns about the failed payment')
+  await o.getByTestId('billing-payments').getByRole('row').nth(2).waitFor()
   check(await o.getByTestId('billing-payments').getByRole('row').count() === 3, 'payment history lists invoices')
   check((await o.getByTestId('billing-payments').getByRole('link', { name: 'View' }).first().getAttribute('href')).startsWith('https://squareupsandbox.com/'), 'invoices link to their Square page')
   await o.screenshot({ path: `${SHOTS}/04-past-due.png` })
@@ -327,7 +328,7 @@ try {
   // ------------------------------------------------------------------ PWA (production build)
   console.log('PWA')
   execSync('npm run build', { stdio: 'pipe' })
-  const preview = spawn('npx', ['vite', 'preview', '--port', '4173', '--strictPort'], { stdio: 'pipe' })
+  const preview = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', '4173', '--strictPort'], { stdio: 'pipe' })
   try {
     for (let i = 0; i < 50; i++) { try { if ((await fetch('http://localhost:4173/')).ok) break } catch { /* starting */ } await sleep(200) }
     const manifest = await (await fetch('http://localhost:4173/manifest.webmanifest')).json()

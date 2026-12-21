@@ -1,6 +1,6 @@
 # Attendance SaaS — Implementation Plan
 
-Status: **approved with decisions below** · Prepared 2026-12-21 · Updated 2026-12-21
+Status: **implemented, phases 1–8 complete** (see README for setup, deployment and known limits) · Prepared 2026-12-21 · Updated 2026-12-21
 
 ---
 

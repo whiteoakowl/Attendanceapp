@@ -75,12 +75,7 @@ export function AppShell() {
                         }
                       >
                         <item.icon className="size-4 shrink-0 opacity-80" />
-                        {!(collapsed && !mobileOpen) && (
-                          <>
-                            <span className="truncate">{item.label}</span>
-                            {item.phase > 1 && <span className="ml-auto text-[10px] font-medium text-faint">Soon</span>}
-                          </>
-                        )}
+                        {!(collapsed && !mobileOpen) && <span className="truncate">{item.label}</span>}
                       </NavLink>
                     </Tooltip>
                   </li>

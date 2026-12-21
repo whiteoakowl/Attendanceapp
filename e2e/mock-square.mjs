@@ -100,7 +100,7 @@ export function startMockSquare({ port = 4010, token = 'test-access-token' } = {
 
   return {
     state,
-    close: () => new Promise((r) => server.close(r)),
+    close: () => new Promise((r) => { server.closeAllConnections(); server.close(r) }),
     requests: (path) => state.requests.filter((r) => (typeof path === 'string' ? r.path === path : path.test(r.path))),
     /** Simulates Square starting billing: the subscription becomes ACTIVE and is paid through next month. */
     activate(sid) { const s = state.subscriptions.get(sid); s.status = 'ACTIVE'; s.charged_through_date = addMonths(new Date().toISOString().slice(0, 10), 1); return s },

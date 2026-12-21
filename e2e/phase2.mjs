@@ -8,6 +8,8 @@ const SHOTS = shots(process.argv[2] ?? 'test-results/phase2')
 const stamp = Date.now()
 const tag = String(stamp % 100000)
 const owner = await createUser({ email: `p2owner${stamp}@example.test`, name: 'Riley Owner', org: `Cedar Hill School ${tag}` })
+// Scans in this run count as on time whatever the hour: the day starts this hour and late begins 10 hours later.
+sql(`update organizations set day_start_time = date_trunc('hour', now() at time zone timezone)::time, late_after_minutes = 600 where id = '${owner.orgId}'`)
 const viewer = await createUser({ email: `p2viewer${stamp}@example.test`, name: 'Val Viewer' })
 sql(`insert into organization_members (organization_id, user_id, role) values ('${owner.orgId}', '${viewer.id}', 'viewer')`)
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
@@ -147,7 +149,7 @@ try {
   await p.evaluate(() => window.dispatchEvent(new Event('offline')))
   await scan(code('B2'))
   await p.getByText('Saved offline — not yet recorded').waitFor()
-  await p.getByText('You are offline').waitFor()
+  await p.getByText('You are offline', { exact: true }).waitFor()
   await p.screenshot({ path: `${SHOTS}/05-offline.png` })
   const b2 = `select count(*) from attendance_records r join attendance_sessions s on s.id=r.session_id join students st on st.id=r.student_id where s.class_id is null and st.student_code='${code('B2')}' and r.status='present'`
   check(sql(b2) === '0', 'offline scan is not recorded on the server yet')
