@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { NavLink, Outlet, useLocation, useMatches, useNavigate } from 'react-router'
 import { Check, ChevronsUpDown, LogOut, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen, UserRound, X } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { publicLogoUrl } from '@/lib/supabase'
@@ -11,6 +11,8 @@ import { hasRole, useOrg } from '../org'
 const COLLAPSE_KEY = 'rc.sidebarCollapsed'
 
 export function AppShell() {
+  // Routes with handle { fullBleed: true } (editors) get the whole content area without page padding.
+  const fullBleed = useMatches().some((m) => (m.handle as { fullBleed?: boolean } | undefined)?.fullBleed)
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === '1')
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
@@ -35,7 +37,7 @@ export function AppShell() {
       {/* Mobile overlay */}
       {mobileOpen && <div className="fixed inset-0 z-40 bg-ink/30 lg:hidden" onClick={() => setMobileOpen(false)} />}
 
-      <aside
+      <aside data-app-chrome
         className={cn(
           'fixed inset-y-0 left-0 z-50 flex flex-col border-r border-line bg-surface transition-[width,transform] duration-150 lg:static lg:translate-x-0',
           collapsed ? 'lg:w-14' : 'lg:w-60',
@@ -96,16 +98,18 @@ export function AppShell() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line bg-surface px-3 lg:px-4">
+        <header data-app-chrome className="flex h-12 shrink-0 items-center gap-2 border-b border-line bg-surface px-3 lg:px-4">
           <IconButton label="Open menu" className="lg:hidden" icon={<MenuIcon className="size-4" />} onClick={() => setMobileOpen(true)} />
           <div className="min-w-0 flex-1" />
           <UserMenu />
         </header>
-        <main className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1600px] px-3 py-4 sm:px-4 lg:px-6">
-            <Outlet />
-          </div>
-        </main>
+        {fullBleed ? <main className="min-h-0 flex-1 overflow-hidden"><Outlet /></main> : (
+          <main className="min-h-0 flex-1 overflow-y-auto">
+            <div className="mx-auto w-full max-w-[1600px] px-3 py-4 sm:px-4 lg:px-6">
+              <Outlet />
+            </div>
+          </main>
+        )}
       </div>
     </div>
   )

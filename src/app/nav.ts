@@ -44,10 +44,10 @@ export const NAV: NavGroup[] = [
   {
     label: 'Design Studio',
     items: [
-      { to: '/app/design/name-tags', label: 'Name Tag Designer', icon: Palette, phase: 4, minRole: 'staff' },
-      { to: '/app/design/templates', label: 'Name Tag Templates', icon: LayoutTemplate, phase: 4 },
-      { to: '/app/design/print', label: 'Print Name Tags', icon: Printer, phase: 4, minRole: 'staff' },
-      { to: '/app/design/schedules', label: 'Member Schedules', icon: CalendarDays, phase: 4 },
+      { to: '/app/design/name-tags', label: 'Name Tag Designer', icon: Palette, phase: 1, minRole: 'staff' },
+      { to: '/app/design/templates', label: 'Name Tag Templates', icon: LayoutTemplate, phase: 1 },
+      { to: '/app/design/print', label: 'Print Name Tags', icon: Printer, phase: 1, minRole: 'staff' },
+      { to: '/app/design/schedules', label: 'Member Schedules', icon: CalendarDays, phase: 1 },
     ],
   },
   {

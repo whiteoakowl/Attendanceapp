@@ -61,6 +61,17 @@ export const router = createBrowserRouter([
         ],
       },
       {
+        path: 'design',
+        children: [
+          { index: true, element: <Navigate to="name-tags" replace /> },
+          { path: 'name-tags', ...page(() => import('@/features/design/DesignsPage'), 'DesignsPage') },
+          { path: 'name-tags/:id', handle: { fullBleed: true }, ...page(() => import('@/features/design/DesignerPage'), 'DesignerPage') },
+          { path: 'templates', ...page(() => import('@/features/design/DesignsPage'), 'TemplatesPage') },
+          { path: 'schedules', ...page(() => import('@/features/design/SchedulesPage'), 'SchedulesPage') },
+          { path: 'print', element: <RequireRole min="staff"><Outlet /></RequireRole>, children: [{ index: true, ...page(() => import('@/features/design/PrintPage'), 'PrintPage') }] },
+        ],
+      },
+      {
         path: 'members',
         children: [
           { index: true, ...page(() => import('@/features/members/MemberRosterPage'), 'MemberRosterPage') },

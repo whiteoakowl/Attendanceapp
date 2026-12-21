@@ -24,7 +24,7 @@ export function PageHeader({ title, description, actions, children }: { title: R
         <h1 className="text-xl font-semibold tracking-tight text-ink">{title}</h1>
         {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {actions && <div data-print-hide className="flex items-center gap-2">{actions}</div>}
       {children}
     </div>
   )

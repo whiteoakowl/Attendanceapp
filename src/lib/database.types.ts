@@ -309,6 +309,26 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"name_tag_templates": {
+                  Row: {
+                    "archived_at": string | null,"back": Json | null,"back_mode": string,"category": string,"created_at": string,"created_by": string | null,"front": NonNullable<Json>,"height_in": number,"id": string,"is_default": boolean,"name": string,"organization_id": string,"updated_at": string,"updated_by": string | null,"width_in": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"back"?: Json | null,"back_mode"?: string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"front"?: NonNullable<Json>,"height_in": number,"id"?: string,"is_default"?: boolean,"name": string,"organization_id": string,"updated_at"?: string,"updated_by"?: string | null,"width_in": number
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"back"?: Json | null,"back_mode"?: string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"front"?: NonNullable<Json>,"height_in"?: number,"id"?: string,"is_default"?: boolean,"name"?: string,"organization_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"width_in"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "name_tag_templates_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"notification_log": {
                   Row: {
                     "channel": string,"created_at": string,"error": string | null,"id": string,"organization_id": string | null,"provider_message_id": string | null,"recipient": string,"status": string,"template": string
