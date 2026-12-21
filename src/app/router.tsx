@@ -73,6 +73,13 @@ export const router = createBrowserRouter([
         ],
       },
       {
+        path: 'reports',
+        children: [
+          { index: true, ...page(() => import('@/features/reports/ReportsPage'), 'ReportsPage') },
+          { path: 'exports', ...page(() => import('@/features/reports/ExportCenterPage'), 'ExportCenterPage') },
+        ],
+      },
+      {
         path: 'kiosk',
         element: <RequireRole min="admin"><Outlet /></RequireRole>,
         children: [

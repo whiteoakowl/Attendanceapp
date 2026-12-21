@@ -61,8 +61,8 @@ export const NAV: NavGroup[] = [
   {
     label: 'Reports',
     items: [
-      { to: '/app/reports', label: 'Attendance Reports', icon: BarChart3, phase: 6 },
-      { to: '/app/reports/exports', label: 'Export Center', icon: Download, phase: 6 },
+      { to: '/app/reports', label: 'Reports', icon: BarChart3, phase: 1 },
+      { to: '/app/reports/exports', label: 'Export Center', icon: Download, phase: 1 },
     ],
   },
   {

@@ -665,6 +665,9 @@ isOneToOne: false
 "remove_member":
 { Args: { "member": string }; Returns: undefined
                            },
+"report":
+{ Args: { "kind": string,"org": string,"params"?: Json }; Returns: Json
+                           },
 "review_absence":
 { Args: { "new_status": Database["public"]['Enums']["absence_status"],"note"?: string,"submission": string }; Returns: Json
                            },
