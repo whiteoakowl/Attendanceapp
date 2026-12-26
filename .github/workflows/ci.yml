@@ -65,6 +65,8 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - name: Test fixtures need openpyxl (phase 2 builds an Excel import file)
+        run: pip install openpyxl
       - name: Start Supabase
         run: npx supabase start -x studio,edge-runtime,logflare,vector,imgproxy
       - run: bash scripts/write-test-env.sh
