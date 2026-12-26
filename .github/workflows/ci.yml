@@ -44,7 +44,10 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: Start Supabase
-        run: npx supabase start -x studio,edge-runtime,logflare,vector,imgproxy
+        # Retried once: runners occasionally fail to bind a container port on the first try.
+        run: |
+          start() { npx supabase start -x studio,edge-runtime,logflare,vector,imgproxy; }
+          start || { npx supabase stop --no-backup || true; sleep 10; start; }
       - name: Migrations apply cleanly from scratch
         run: npx supabase db reset
       - name: pgTAP
@@ -68,7 +71,10 @@ jobs:
       - name: Test fixtures need openpyxl (phase 2 builds an Excel import file)
         run: pip install openpyxl
       - name: Start Supabase
-        run: npx supabase start -x studio,edge-runtime,logflare,vector,imgproxy
+        # Retried once: runners occasionally fail to bind a container port on the first try.
+        run: |
+          start() { npx supabase start -x studio,edge-runtime,logflare,vector,imgproxy; }
+          start || { npx supabase stop --no-backup || true; sleep 10; start; }
       - run: bash scripts/write-test-env.sh
       - name: Start the app
         run: |
