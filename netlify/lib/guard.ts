@@ -12,10 +12,20 @@ export async function rateLimit(bucket: string, max: number, windowSeconds: numb
   if (!data) throw new HttpError(429, 'Too many attempts. Please wait a few minutes and try again.')
 }
 
-/** Verifies a Cloudflare Turnstile token when TURNSTILE_SECRET_KEY is configured. */
+/**
+ * Verifies a Cloudflare Turnstile token when TURNSTILE_SECRET_KEY is configured. If the site shows the
+ * challenge (VITE_TURNSTILE_SITE_KEY) but the secret is missing, requests are refused rather than
+ * silently accepted without a check.
+ */
 export async function verifyTurnstile(token: unknown, ip: string) {
   const secret = process.env.TURNSTILE_SECRET_KEY
-  if (!secret) return
+  if (!secret) {
+    if (process.env.VITE_TURNSTILE_SITE_KEY) {
+      console.error('TURNSTILE_SECRET_KEY is missing while VITE_TURNSTILE_SITE_KEY is set')
+      throw new HttpError(503, 'Verification is temporarily unavailable. Please try again later.')
+    }
+    return
+  }
   if (typeof token !== 'string' || !token) throw new HttpError(400, 'Please complete the verification check.')
   const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',

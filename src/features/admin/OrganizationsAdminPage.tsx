@@ -1,8 +1,8 @@
 import { useDeferredValue, useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Building2, CheckCircle2, MessageSquareText, PauseCircle, PlayCircle, Search, XCircle } from 'lucide-react'
+import { Ban, Building2, CheckCircle2, MessageSquareText, PauseCircle, PlayCircle, Search, XCircle } from 'lucide-react'
 import {
-  Alert, Badge, Button, DescriptionList, Drawer, EmptyState, Field, Input, Modal, PageHeader, Panel, SegmentedTabs,
+  Alert, Badge, Button, Checkbox, DescriptionList, Drawer, EmptyState, Field, Input, Modal, PageHeader, Panel, SegmentedTabs,
   Spinner, Table, TBody, Td, Textarea, Th, THead, Tr, approvalTone, toast,
 } from '@/design-system'
 import { supabase, type Enums, type Tables } from '@/lib/supabase'
@@ -107,8 +107,13 @@ export function OrganizationsAdminPage() {
   )
 }
 
-const ACTIONS: Record<Status, { to: Status; label: string; variant: 'primary' | 'danger' | 'secondary'; icon: typeof CheckCircle2 }[]> = {
-  pending: [{ to: 'approved', label: 'Approve', variant: 'primary', icon: CheckCircle2 }, { to: 'denied', label: 'Deny', variant: 'danger', icon: XCircle }],
+type Action = Status | 'spam'
+const ACTIONS: Record<Status, { to: Action; label: string; variant: 'primary' | 'danger' | 'secondary'; icon: typeof CheckCircle2 }[]> = {
+  pending: [
+    { to: 'spam', label: 'Mark as spam', variant: 'secondary', icon: Ban },
+    { to: 'denied', label: 'Deny', variant: 'danger', icon: XCircle },
+    { to: 'approved', label: 'Approve', variant: 'primary', icon: CheckCircle2 },
+  ],
   approved: [{ to: 'suspended', label: 'Suspend', variant: 'danger', icon: PauseCircle }],
   suspended: [{ to: 'approved', label: 'Reactivate', variant: 'primary', icon: PlayCircle }],
   denied: [{ to: 'approved', label: 'Approve anyway', variant: 'secondary', icon: CheckCircle2 }],
@@ -117,8 +122,9 @@ const ACTIONS: Record<Status, { to: Status; label: string; variant: 'primary' | 
 function OrganizationDrawer({ id, onClose }: { id: string | null; onClose: () => void }) {
   const qc = useQueryClient()
   const { session } = useAuth()
-  const [pending, setPending] = useState<{ to: Status; label: string } | null>(null)
+  const [pending, setPending] = useState<{ to: Action; label: string } | null>(null)
   const [reason, setReason] = useState('')
+  const [blockDomain, setBlockDomain] = useState(false)
   const [note, setNote] = useState('')
 
   const detail = useQuery({
@@ -134,18 +140,26 @@ function OrganizationDrawer({ id, onClose }: { id: string | null; onClose: () =>
         supabase.from('audit_logs').select('*').eq('organization_id', id!).order('created_at', { ascending: false }).limit(15),
       ])
       for (const r of [org, req, members, notes, notifs, audit]) if (r.error) throw r.error
+      // Spam signal: where the registration came from and how many accounts that address created recently.
+      const attempt = await supabase.from('signup_attempts').select('ip_address, created_at').ilike('email', org.data!.contact_email.replace(/[%_\\]/g, '\\$&'))
+        .eq('outcome', 'allowed').order('created_at', { ascending: false }).limit(1).maybeSingle()
+      if (attempt.error) throw attempt.error
+      const ip = attempt.data?.ip_address ?? null
+      const sameIp = ip ? await supabase.from('signup_attempts').select('id', { count: 'exact', head: true }).eq('ip_address', ip)
+        .gte('created_at', new Date(Date.now() - 7 * 86_400_000).toISOString()) : null
+      if (sameIp?.error) throw sameIp.error
       const userIds = [...new Set([...(members.data ?? []).map((m) => m.user_id), ...(notes.data ?? []).map((n) => n.author_id).filter(Boolean) as string[]])]
       const profiles = userIds.length ? await supabase.from('user_profiles').select('id, full_name, email').in('id', userIds) : { data: [], error: null }
       if (profiles.error) throw profiles.error
-      return { org: org.data!, request: req.data, members: members.data!, notes: notes.data!, notifications: notifs.data!, audit: audit.data!, profiles: new Map(profiles.data!.map((p) => [p.id, p])) }
+      return { org: org.data!, request: req.data, members: members.data!, notes: notes.data!, notifications: notifs.data!, audit: audit.data!, signup: ip ? { ip, recent: sameIp?.count ?? 0 } : null, profiles: new Map(profiles.data!.map((p) => [p.id, p])) }
     },
   })
 
   const change = useMutation({
-    mutationFn: (v: { to: Status; reason: string }) =>
-      callApi<{ status: Status; notification: { status: string; detail?: string } }>('org-status', { organization_id: id, status: v.to, reason: v.reason || null }),
+    mutationFn: (v: { to: Action; reason: string }) =>
+      callApi<{ status: Status; notification: { status: string; detail?: string } }>('org-status', { organization_id: id, status: v.to, reason: v.reason || null, block_domain: v.to === 'spam' ? blockDomain : undefined }),
     onSuccess: async (r) => {
-      setPending(null); setReason('')
+      setPending(null); setReason(''); setBlockDomain(false)
       const n = r.notification
       toast.success(`Organization ${r.status}`, {
         description: n.status === 'sent' ? 'Text notification sent.' : n.status === 'failed' ? `Text notification failed: ${n.detail}` : `No text sent: ${n.detail}`,
@@ -186,6 +200,7 @@ function OrganizationDrawer({ id, onClose }: { id: string | null; onClose: () =>
                 { label: 'Address', value: [d.org.address_line1, d.org.address_line2, [d.org.city, d.org.region, d.org.postal_code].filter(Boolean).join(' '), d.org.country].filter(Boolean).join(', ') || '—' },
                 { label: 'Time zone', value: d.org.timezone },
                 { label: 'Terms version', value: String(reg.terms_version ?? '—') },
+                { label: 'Signed up from', value: d.signup ? <>{d.signup.ip} {d.signup.recent > 1 && <Badge tone="warning">{d.signup.recent} signups from this address in 7 days</Badge>}</> : '—' },
                 ...(d.request?.decided_at ? [{ label: 'Last decision', value: <>{d.request.status} · {formatDateTime(d.request.decided_at)}{d.request.decision_reason && <span className="block text-muted">“{d.request.decision_reason}”</span>}</> }] : []),
               ]} />
             </Section>
@@ -240,17 +255,25 @@ function OrganizationDrawer({ id, onClose }: { id: string | null; onClose: () =>
         )}
       </Drawer>
 
-      <Modal open={!!pending} onOpenChange={(o) => { if (!o) { setPending(null); setReason('') } }} size="sm"
-        title={`${pending?.label} organization?`}
-        description={d ? `${d.org.name}${d.org.sms_opt_in && d.org.contact_phone ? ' — the administrator will receive a text message.' : ' — the administrator has not opted in to text messages.'}` : undefined}
+      <Modal open={!!pending} onOpenChange={(o) => { if (!o) { setPending(null); setReason(''); setBlockDomain(false) } }} size="sm"
+        title={pending?.to === 'spam' ? 'Mark this registration as spam?' : `${pending?.label} organization?`}
+        description={!d ? undefined : pending?.to === 'spam'
+          ? `${d.org.name} will be denied without a text message, and ${d.org.contact_email} will be blocked from signing in or registering again.`
+          : `${d.org.name}${d.org.sms_opt_in && d.org.contact_phone ? ' — the administrator will receive a text message.' : ' — the administrator has not opted in to text messages.'}`}
         footer={<>
-          <Button onClick={() => { setPending(null); setReason('') }}>Cancel</Button>
+          <Button onClick={() => { setPending(null); setReason(''); setBlockDomain(false) }}>Cancel</Button>
           <Button variant={pending?.to === 'approved' ? 'primary' : 'danger'} loading={change.isPending} onClick={() => pending && change.mutate({ to: pending.to, reason })}>{pending?.label}</Button>
         </>}
       >
-        <Field label="Reason (optional)" hint="Stored with the decision and included in the text message for denials and suspensions.">
-          <Textarea rows={3} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
-        </Field>
+        {pending?.to === 'spam' ? (
+          <Checkbox checked={blockDomain} onChange={(e) => setBlockDomain(e.target.checked)}
+            label={<>Also block every new signup from <strong className="font-medium text-ink">@{d?.org.contact_email.split('@')[1] ?? ''}</strong>
+              <span className="block text-xs text-muted">Only for domains that exist to send spam. Don't block shared providers such as gmail.com.</span></>} />
+        ) : (
+          <Field label="Reason (optional)" hint="Stored with the decision and included in the text message for denials and suspensions.">
+            <Textarea rows={3} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
+          </Field>
+        )}
       </Modal>
     </>
   )

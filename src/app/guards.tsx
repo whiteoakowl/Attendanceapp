@@ -6,6 +6,7 @@ import { errorMessage } from '@/lib/errors'
 import { useAuth, useMyContext } from './auth'
 import { hasRole, OrgProvider, useOrg } from './org'
 import { AccountStatusPage } from '@/features/onboarding/AccountStatusPage'
+import { AdminMfaRequired, useNeedsSecondFactor } from '@/features/auth/mfa'
 
 export function RequireSession({ children }: { children: ReactNode }) {
   const { session, ready } = useAuth()
@@ -20,7 +21,9 @@ export function AppGate({ children }: { children: ReactNode }) {
   const { session } = useAuth()
   const me = useMyContext()
   const location = useLocation()
-  if (me.isLoading) return <FullPageSpinner />
+  const mfa = useNeedsSecondFactor()
+  if (me.isLoading || mfa.loading) return <FullPageSpinner />
+  if (mfa.needed) return <Navigate to="/mfa" replace state={{ from: location.pathname + location.search }} />
   if (me.error || !me.data) {
     return (
       <div className="mx-auto max-w-md p-6">
@@ -32,7 +35,8 @@ export function AppGate({ children }: { children: ReactNode }) {
     )
   }
   if (session?.user.user_metadata?.needs_password) return <Navigate to="/reset-password" replace />
-  const { memberships, is_platform_admin } = me.data
+  const { memberships } = me.data
+  const is_platform_admin = me.data.is_platform_admin || me.data.admin_mfa_required
   const onAdmin = location.pathname.startsWith('/app/admin')
 
   if (!memberships.length) {
@@ -60,6 +64,7 @@ export function RequireRole({ min, children }: { min: 'viewer' | 'staff' | 'admi
 
 export function RequirePlatformAdmin({ children }: { children: ReactNode }) {
   const { data } = useMyContext()
+  if (data?.admin_mfa_required) return <AdminMfaRequired />
   if (!data?.is_platform_admin) return <NoAccess />
   return <>{children}</>
 }

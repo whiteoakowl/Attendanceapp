@@ -2,15 +2,17 @@ import { createBrowserRouter, Navigate, Outlet } from 'react-router'
 import { AppShell } from './layouts/AppShell'
 import { AppGate, RequirePlatformAdmin, RequireRole, RequireSession } from './guards'
 import { NotFoundPage } from './NotFoundPage'
+import { RouteError } from './RouteError'
 
 // Every screen is code-split so the first load only carries the shell and auth client.
 const lazy = (load: () => Promise<{ Component: React.ComponentType }>) => ({ lazy: load })
 const page = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) =>
   lazy(() => load().then((m) => ({ Component: m[name] })))
 
-export const router = createBrowserRouter([
+export const router = createBrowserRouter([{ errorElement: <RouteError />, children: [
   { path: '/', ...page(() => import('@/features/marketing/HomePage'), 'HomePage') },
   { path: '/login', ...page(() => import('@/features/auth/LoginPage'), 'LoginPage') },
+  { path: '/mfa', ...page(() => import('@/features/auth/mfa'), 'MfaVerifyPage') },
   { path: '/register', ...page(() => import('@/features/auth/RegisterPage'), 'RegisterPage') },
   { path: '/check-email', ...page(() => import('@/features/auth/CheckEmailPage'), 'CheckEmailPage') },
   { path: '/auth/callback', ...page(() => import('@/features/auth/AuthCallbackPage'), 'AuthCallbackPage') },
@@ -99,10 +101,11 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="organizations" replace /> },
           { path: 'organizations', ...page(() => import('@/features/admin/OrganizationsAdminPage'), 'OrganizationsAdminPage') },
           { path: 'plans', ...page(() => import('@/features/admin/PlansAdminPage'), 'PlansAdminPage') },
+          { path: 'system', ...page(() => import('@/features/admin/SystemAdminPage'), 'SystemAdminPage') },
         ],
       },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },
-])
+]}])

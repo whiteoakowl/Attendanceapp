@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import { useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { callApi } from '@/lib/api'
-import { Turnstile } from '@/features/auth/Turnstile'
+import { useCaptcha } from '@/features/auth/Turnstile'
 import { env } from '@/lib/env'
 import { FullPageSpinner } from '@/design-system'
 import { AbsenceFields, CodeStep, Confirmation, FormShell, type AbsenceValues, type StudentOption } from './PublicAbsenceForm'
@@ -22,7 +22,7 @@ export function PublicAbsencePage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<{ duplicate: boolean; status: string } | null>(null)
-  const [captcha, setCaptcha] = useState<string | null>(null)
+  const captcha = useCaptcha()
   const [formKey, setFormKey] = useState(0)
   const [idem, setIdem] = useState(() => crypto.randomUUID())
 
@@ -52,7 +52,7 @@ export function PublicAbsencePage() {
       const answers = (info.data?.questions ?? []).filter((q) => v.answers[q.id] !== undefined && v.answers[q.id] !== '')
         .map((q) => ({ id: q.id, label: q.label, value: v.answers[q.id]! }))
       const r = await callApi<{ status: string; duplicate: boolean }>('absence', {
-        action: 'submit', token, turnstile: captcha,
+        action: 'submit', token, turnstile: captcha.token,
         absence: {
           idempotency_key: idem, student_id: v.student!.id, start_date: v.start_date, end_date: v.multi ? v.end_date : v.start_date,
           reason: v.reason || null, details: v.details || null, submitter_name: v.submitter_name, submitter_email: v.submitter_email || null,
@@ -60,7 +60,7 @@ export function PublicAbsencePage() {
         },
       })
       setDone(r)
-    } catch (e) { setError(expire(e)) } finally { setBusy(false) }
+    } catch (e) { setError(expire(e)); captcha.reset() } finally { setBusy(false) }
   }
 
   if (info.isLoading) return <FullPageSpinner />
@@ -79,7 +79,7 @@ export function PublicAbsencePage() {
         : done ? <Confirmation message={form.confirmation_message} duplicate={done.duplicate} pending={done.status === 'pending'}
             onAnother={() => { setDone(null); setIdem(crypto.randomUUID()); setFormKey((k) => k + 1) }} />
         : <AbsenceFields key={formKey} form={form} today={today} onSearch={search} onSubmit={submit} busy={busy} serverError={error}
-            captcha={env.turnstileSiteKey ? <Turnstile onToken={setCaptcha} /> : null} />}
+            captcha={env.turnstileSiteKey ? captcha.element : null} />}
     </FormShell>
   )
 }

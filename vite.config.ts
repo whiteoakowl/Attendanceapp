@@ -57,14 +57,20 @@ function rollcallServiceWorker(): Plugin {
         .replace("'__BUILD_ID__'", JSON.stringify(id))
         .replace('__PRECACHE__', JSON.stringify(files))
       this.emitFile({ type: 'asset', fileName: 'sw.js', source })
+      // Open tabs poll this to notice a new deploy (see src/pwa/updates.tsx).
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ release: RELEASE }) })
     },
   }
 }
+
+// Netlify sets COMMIT_REF during builds; locally the build time stands in.
+const RELEASE = process.env.COMMIT_REF?.slice(0, 12) || `local-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}`
 
 export default defineConfig(({ mode }) => {
   // Make server-only variables from .env.local visible to functions in dev (never to the client bundle).
   Object.assign(process.env, loadEnv(mode, process.cwd(), ''))
   return {
+    define: { __RELEASE__: JSON.stringify(RELEASE) },
     plugins: [react(), tailwindcss(), netlifyFunctionsDev(), rollcallServiceWorker()],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     server: { port: 5173, strictPort: true, host: 'localhost' },

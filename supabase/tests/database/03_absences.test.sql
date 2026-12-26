@@ -5,7 +5,7 @@ select plan(28);
 create or replace function pg_temp.as_user(uid uuid) returns void language plpgsql as $$
 begin
   perform set_config('role', 'authenticated', true);
-  perform set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated', 'aal', 'aal2')::text, true);
 end $$;
 create or replace function pg_temp.as_service() returns void language plpgsql as $$
 begin perform set_config('role', 'service_role', true); perform set_config('request.jwt.claims', '{"role":"service_role"}', true); end $$;
@@ -27,7 +27,7 @@ select pg_temp.as_user('30000000-0000-0000-0000-0000000000a1');
 insert into public.students (organization_id, student_code, first_name, last_name) values
   ((select a from ids), 'S1', 'Maya', 'Lopez'), ((select a from ids), 'S2', 'Theo', 'Grant');
 insert into public.classes (organization_id, name, meeting_days) values ((select a from ids), 'Band', '{}'),
-  ((select a from ids), 'Chess', array[((extract(isodow from current_date)::int % 7) + 1)::smallint]);
+  ((select a from ids), 'Chess', array[((extract(dow from current_date)::int + 1) % 7)::smallint]);
 insert into public.class_enrollments (organization_id, class_id, student_id)
   select (select a from ids), c.id, s.id from public.classes c, public.students s where c.name in ('Band', 'Chess') and s.student_code = 'S1';
 

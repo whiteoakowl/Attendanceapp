@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { handler, HttpError, json, rpcError } from '../lib/http'
+import { rateLimit } from '../lib/guard'
 import { adminClient, appUrl, callerClient } from '../lib/supabase'
 
 const Body = z.object({
@@ -16,7 +17,11 @@ export default handler(async (req, raw) => {
   const parsed = Body.safeParse(raw)
   if (!parsed.success) throw new HttpError(400, 'Enter a valid email and role')
   const { organization_id, email, role } = parsed.data
-  const { client } = await callerClient(req)
+  const { client, user } = await callerClient(req)
+  // Invitations send email from our domain, so they are capped to keep a compromised or abusive account
+  // from using them to spam people.
+  await rateLimit(`invite:user:${user.id}`, 30, 3600)
+  await rateLimit(`invite:org:${organization_id}`, 100, 86_400)
 
   const { data, error } = await client.rpc('create_invite', { org: organization_id, invite_email: email, invite_role: role })
   if (error) throw rpcError(error)

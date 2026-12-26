@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { env } from '@/lib/env'
 
 declare global {
@@ -45,3 +45,22 @@ export function Turnstile({ onToken }: { onToken: (token: string | null) => void
 }
 
 export const captchaRequired = () => !!env.turnstileSiteKey
+
+/**
+ * Turnstile state for a form. Tokens are single use, so call `reset()` after every request that sent one
+ * (successful or not); remounting the widget fetches a fresh token.
+ */
+export function useCaptcha() {
+  const [token, setToken] = useState<string | null>(null)
+  const [nonce, setNonce] = useState(0)
+  const onToken = useCallback((t: string | null) => setToken(t), [])
+  const reset = useCallback(() => { setToken(null); setNonce((n) => n + 1) }, [])
+  return {
+    token: token ?? undefined,
+    missing: captchaRequired() && !token,
+    reset,
+    element: <Turnstile key={nonce} onToken={onToken} />,
+  }
+}
+
+export const CAPTCHA_MISSING = 'Please complete the verification challenge.'

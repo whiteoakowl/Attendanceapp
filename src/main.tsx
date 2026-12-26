@@ -7,6 +7,9 @@ import './styles/index.css'
 import { AuthProvider } from './app/auth'
 import { router } from './app/router'
 import { TooltipProvider } from './design-system'
+import { installErrorReporting } from './lib/monitoring'
+
+installErrorReporting()
 
 const queryClient = new QueryClient({
   defaultOptions: {

@@ -7,7 +7,7 @@ select plan(31);
 create or replace function pg_temp.as_user(uid uuid) returns void language plpgsql as $$
 begin
   perform set_config('role', 'authenticated', true);
-  perform set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated', 'aal', 'aal2')::text, true);
 end $$;
 create or replace function pg_temp.as_anon() returns void language plpgsql as $$
 begin

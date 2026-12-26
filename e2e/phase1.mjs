@@ -19,6 +19,7 @@ const orgName = `Maple Grove Academy ${stamp % 10000}`
 
 const sql = (q) => execSync(`psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -tAc "${q.replace(/"/g, '\\"')}"`, { env: { ...process.env, PGPASSWORD: 'postgres' } }).toString().trim()
 const check = (cond, msg) => { if (!cond) throw new Error(`FAILED: ${msg}`); console.log(`  ✓ ${msg}`) }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 async function mailLink(to, match) {
   for (let i = 0; i < 30; i++) {
@@ -33,6 +34,8 @@ async function mailLink(to, match) {
   throw new Error(`No email for ${to}`)
 }
 
+// Local test database: forget earlier runs' signups so the per-address daily limit does not apply.
+sql(`delete from signup_attempts`)
 const browser = await chromium.launch()
 try {
   // ---------------------------------------------------------------- registration
@@ -58,6 +61,8 @@ try {
   check(await p.getByText('Passwords do not match').isVisible(), 'password mismatch rejected')
   await p.getByLabel('Confirm password').fill(owner.password)
   await p.screenshot({ path: `${SHOTS}/01-register.png`, fullPage: true })
+  // The server refuses forms completed faster than a person can type (spam protection, see phase9).
+  await sleep(2600)
   await p.getByRole('button', { name: 'Create account' }).click()
   await p.waitForURL('**/check-email')
   check(sql(`select count(*) from organizations where name = '${orgName}'`) === '0', 'no organization before email verification')
@@ -78,6 +83,8 @@ try {
     body: JSON.stringify({ email: ops.email, password: ops.password, email_confirm: true, user_metadata: { full_name: 'Platform Ops' } }),
   }).then((r) => r.json())
   sql(`insert into platform_admins (user_id) values ('${created.id}')`)
+  // Two-step verification for admins is covered by phase9; this suite signs in with a password only.
+  sql(`update platform_settings set require_admin_mfa = false`)
 
   const opsCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
   const a = await opsCtx.newPage()

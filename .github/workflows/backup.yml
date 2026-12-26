@@ -1,0 +1,55 @@
+# Nightly off-site backup of the production database (schema, roles and data) and file storage, kept
+# for 30 days as encrypted workflow artifacts. This is in addition to Supabase's own daily backups /
+# point-in-time recovery, so a copy exists outside Supabase. Restore steps: docs/OPERATIONS.md.
+#
+# Secrets (environment "production"):
+#   SUPABASE_DB_URL       session pooler connection string (Project -> Connect -> Session pooler)
+#   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY   for file storage
+#   BACKUP_AGE_RECIPIENT  public key from `age-keygen` (keep the private key offline, NOT in GitHub)
+name: Backup
+
+on:
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y age
+      - name: Dump database
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir -p backup
+          npx supabase db dump --db-url "$DB_URL" --role-only -f backup/roles.sql
+          npx supabase db dump --db-url "$DB_URL" -f backup/schema.sql
+          # App data plus sign-in accounts (auth). Files are saved by the next step, through the Storage API.
+          npx supabase db dump --db-url "$DB_URL" --data-only --use-copy --schema public,auth -f backup/data.sql
+      - name: Download file storage
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/backup-storage.mjs backup/storage
+      - name: Encrypt
+        run: |
+          name="rollcall-$(date -u +%Y%m%dT%H%MZ)"
+          tar -czf - -C backup . | age -r "${{ secrets.BACKUP_AGE_RECIPIENT }}" > "$name.tar.gz.age"
+          rm -rf backup
+          echo "NAME=$name" >> "$GITHUB_ENV"
+          ls -lh "$name.tar.gz.age"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ env.NAME }}.tar.gz.age
+          retention-days: 30

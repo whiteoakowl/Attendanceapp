@@ -9,3 +9,4 @@ supabase/.branches
 *.log
 test-results
 playwright-report
+e2e/screenshots

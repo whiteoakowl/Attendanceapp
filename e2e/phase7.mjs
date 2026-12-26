@@ -19,6 +19,7 @@ sql(`update subscriptions set plan_id = null; delete from subscription_plans; up
 
 const admin = await createUser({ email: `p7admin${stamp}@example.test`, name: 'Pat Platform' })
 sql(`insert into platform_admins (user_id) values ('${admin.id}')`)
+sql(`update platform_settings set require_admin_mfa = false`) // two-step sign-in is covered by phase9
 const owner = await createUser({ email: `p7owner${stamp}@example.test`, name: 'Olive Owner', org: `Maple Club ${tag}`, timezone: 'America/Chicago' })
 const org = owner.orgId
 const trialEnd = sql(`select to_char(trial_ends_at at time zone 'America/Chicago', 'YYYY-MM-DD') from organizations where id = '${org}'`)

@@ -219,6 +219,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"blocked_email_domains": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"domain": string,"reason": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"domain": string,"reason"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"domain"?: string,"reason"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"check_in_events": {
                   Row: {
                     "actor_user_id": string | null,"client_event_id": string,"created_at": string,"direction": string,"id": number,"kiosk_id": string | null,"occurred_at": string,"organization_id": string,"record_id": string | null,"result": NonNullable<Json>,"scanned_code": string,"session_id": string | null,"source": string,"student_id": string | null
@@ -308,6 +322,20 @@ isOneToOne: false
       referencedRelation: "organizations"
       referencedColumns: ["id"]
     }
+                  ]
+                },"error_events": {
+                  Row: {
+                    "created_at": string,"detail": string | null,"fingerprint": string,"id": number,"message": string,"release": string | null,"source": string,"url": string | null,"user_agent": string | null,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"detail"?: string | null,"fingerprint": string,"id"?: never,"message": string,"release"?: string | null,"source": string,"url"?: string | null,"user_agent"?: string | null,"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"detail"?: string | null,"fingerprint"?: string,"id"?: never,"message"?: string,"release"?: string | null,"source"?: string,"url"?: string | null,"user_agent"?: string | null,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    
                   ]
                 },"import_batches": {
                   Row: {
@@ -557,14 +585,14 @@ isOneToOne: false
                   ]
                 },"platform_settings": {
                   Row: {
-                    "default_trial_days": number,"grace_days": number,"id": boolean,"require_payment": boolean,"support_email": string | null,"support_phone": string | null,"updated_at": string
+                    "default_trial_days": number,"grace_days": number,"id": boolean,"require_admin_mfa": boolean,"require_payment": boolean,"signup_domain_daily_limit": number,"signup_ip_daily_limit": number,"signups_enabled": boolean,"support_email": string | null,"support_phone": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "default_trial_days"?: number,"grace_days"?: number,"id"?: boolean,"require_payment"?: boolean,"support_email"?: string | null,"support_phone"?: string | null,"updated_at"?: string
+                    "default_trial_days"?: number,"grace_days"?: number,"id"?: boolean,"require_admin_mfa"?: boolean,"require_payment"?: boolean,"signup_domain_daily_limit"?: number,"signup_ip_daily_limit"?: number,"signups_enabled"?: boolean,"support_email"?: string | null,"support_phone"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "default_trial_days"?: number,"grace_days"?: number,"id"?: boolean,"require_payment"?: boolean,"support_email"?: string | null,"support_phone"?: string | null,"updated_at"?: string
+                    "default_trial_days"?: number,"grace_days"?: number,"id"?: boolean,"require_admin_mfa"?: boolean,"require_payment"?: boolean,"signup_domain_daily_limit"?: number,"signup_ip_daily_limit"?: number,"signups_enabled"?: boolean,"support_email"?: string | null,"support_phone"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -579,6 +607,20 @@ isOneToOne: false
                   }
                   Update: {
                     "hits"?: number,"key"?: string,"window_start"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"signup_attempts": {
+                  Row: {
+                    "created_at": string,"domain": string,"email": string,"id": number,"ip_address": string | null,"outcome": string,"reason": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"domain": string,"email": string,"id"?: never,"ip_address"?: string | null,"outcome": string,"reason": string
+                  }
+                  Update: {
+                    "created_at"?: string,"domain"?: string,"email"?: string,"id"?: never,"ip_address"?: string | null,"outcome"?: string,"reason"?: string
                   }
                   Relationships: [
                     
@@ -678,11 +720,23 @@ isOneToOne: false
 "admin_billing_list":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"admin_error_summary":
+{ Args: { "days"?: number }; Returns: Json
+                           },
+"admin_mark_spam":
+{ Args: { "block_domain"?: boolean,"org": string }; Returns: Json
+                           },
+"admin_security_overview":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "admin_set_billing":
 { Args: { "exempt": boolean,"org": string,"trial_ends": string }; Returns: undefined
                            },
 "admin_set_organization_status":
 { Args: { "new_status": Database["public"]['Enums']["approval_status"],"org": string,"reason"?: string }; Returns: Json
+                           },
+"admin_update_security":
+{ Args: { "require_admin_mfa": boolean,"signup_domain_daily_limit": number,"signup_ip_daily_limit": number,"signups_enabled": boolean }; Returns: undefined
                            },
 "attendance_grid":
 { Args: { "class": string,"from_date": string,"org": string,"to_date": string }; Returns: Json

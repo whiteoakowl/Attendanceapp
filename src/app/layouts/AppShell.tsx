@@ -9,6 +9,7 @@ import { signOut, useMyContext } from '../auth'
 import { hasRole, useOrg } from '../org'
 import { BillingBanner } from '@/features/billing/BillingBanner'
 import { InstallAppButton, OfflineBanner, registerServiceWorker } from '@/pwa/pwa'
+import { UpdateBanner } from '@/pwa/updates'
 
 const COLLAPSE_KEY = 'rc.sidebarCollapsed'
 
@@ -32,7 +33,7 @@ export function AppShell() {
 
   const groups: NavGroup[] = [
     ...(current ? NAV.map((g) => ({ ...g, items: g.items.filter((i) => !i.minRole || hasRole(current, i.minRole)) })).filter((g) => g.items.length) : []),
-    ...(me?.is_platform_admin ? [PLATFORM_NAV] : []),
+    ...(me?.is_platform_admin || me?.admin_mfa_required ? [PLATFORM_NAV] : []),
   ]
 
   return (
@@ -103,6 +104,7 @@ export function AppShell() {
           <UserMenu />
         </header>
         <OfflineBanner />
+        <UpdateBanner />
         <BillingBanner />
         {fullBleed ? <main className="min-h-0 flex-1 overflow-hidden"><Outlet /></main> : (
           <main className="min-h-0 flex-1 overflow-y-auto">

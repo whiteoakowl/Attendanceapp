@@ -348,15 +348,22 @@
     //   }
     // },
 
-    // Multi-factor-authentication is available to Supabase Pro plan.
+    // Every new account passes this check (spam protection: disposable domains, honeypot, per-IP limits).
+    "hook": {
+      "before_user_created": {
+        "enabled": true,
+        "uri": "pg-functions://postgres/private/before_user_created"
+      }
+    },
+    // Authenticator-app (TOTP) two-step verification; required for platform administrators.
     "mfa": {
       // Control how many MFA factors can be enrolled at once per user.
       "max_enrolled_factors": 10,
 
       // Control MFA via App Authenticator (TOTP)
       "totp": {
-        "enroll_enabled": false,
-        "verify_enabled": false
+        "enroll_enabled": true,
+        "verify_enabled": true
       },
 
       // Configure MFA via Phone Messaging

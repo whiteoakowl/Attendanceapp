@@ -1,0 +1,71 @@
+# Production deploy: runs only after CI passes on main. Database migrations are applied first, then the
+# site is built and published to Netlify, then a smoke test checks the live site. If the smoke test fails
+# the previous Netlify deploy is restored automatically.
+#
+# Setup (once):
+#   1. In Netlify: Site configuration -> Build & deploy -> Continuous deployment -> "Stop builds",
+#      so only this workflow publishes production (deploy previews can stay on).
+#   2. In GitHub: Settings -> Environments -> "production" (optionally require a reviewer), with secrets
+#      SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD, NETLIFY_AUTH_TOKEN, NETLIFY_SITE_ID
+#      and the variable SITE_URL (e.g. https://app.example.com).
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+
+      - name: Remember the current production deploy (for rollback)
+        id: previous
+        run: |
+          id=$(npx netlify api listSiteDeploys --data "{\"site_id\":\"$NETLIFY_SITE_ID\",\"state\":\"ready\",\"production\":true,\"per_page\":1}" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s);process.stdout.write(a[0]?.id??"")})')
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      - name: Apply database migrations
+        run: |
+          npx supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --password "${{ secrets.SUPABASE_DB_PASSWORD }}"
+          npx supabase db push --password "${{ secrets.SUPABASE_DB_PASSWORD }}"
+
+      - name: Build and publish
+        run: npx netlify deploy --build --prod --context production --message "${{ github.event.workflow_run.head_sha || github.sha }}"
+
+      - name: Smoke test
+        run: |
+          for i in $(seq 10); do
+            if curl -sf "${{ vars.SITE_URL }}/api/health" | grep -q '"ok":true' && curl -sf "${{ vars.SITE_URL }}/" | grep -q '<div id="root">'; then
+              echo "Live site healthy"; exit 0
+            fi
+            sleep 6
+          done
+          echo "Smoke test failed"; exit 1
+
+      - name: Roll back on failure
+        if: failure() && steps.previous.outputs.id != ''
+        run: npx netlify api restoreSiteDeploy --data "{\"site_id\":\"$NETLIFY_SITE_ID\",\"deploy_id\":\"${{ steps.previous.outputs.id }}\"}"

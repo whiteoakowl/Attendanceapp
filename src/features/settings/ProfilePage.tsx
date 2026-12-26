@@ -9,6 +9,7 @@ import { supabase } from '@/lib/supabase'
 import { errorMessage } from '@/lib/errors'
 import { formatPhone, normalizePhone } from '@/lib/phone'
 import { password } from '../auth/schemas'
+import { TwoStepPanel } from '../auth/mfa'
 
 const profileSchema = z.object({
   full_name: z.string().trim().min(2, 'Enter your name').max(120),
@@ -59,6 +60,7 @@ export function ProfilePage() {
             <Button type="submit" className="self-end" loading={pw.formState.isSubmitting}>Change password</Button>
           </form>
         </Panel>
+        <TwoStepPanel />
       </div>
     </>
   )

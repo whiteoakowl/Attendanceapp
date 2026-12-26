@@ -1,0 +1,86 @@
+# Runs on every push and pull request. A deploy only happens after this passes (see deploy.yml).
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, types, unit tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Dependency audit (production dependencies)
+        run: npm audit --omit=dev --audit-level=high
+
+  database:
+    name: Database tests (RLS, isolation, spam hook, billing)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Start Supabase
+        run: npx supabase start -x studio,edge-runtime,logflare,vector,imgproxy
+      - name: Migrations apply cleanly from scratch
+        run: npx supabase db reset
+      - name: pgTAP
+        run: npx supabase test db
+      - name: Generated types are up to date
+        run: |
+          npx supabase gen types typescript --local > /tmp/types.ts
+          diff -u src/lib/database.types.ts /tmp/types.ts
+
+  e2e:
+    name: Browser tests (phases 1-9)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: [checks]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Start Supabase
+        run: npx supabase start -x studio,edge-runtime,logflare,vector,imgproxy
+      - run: bash scripts/write-test-env.sh
+      - name: Start the app
+        run: |
+          nohup npx vite > vite.log 2>&1 &
+          for i in $(seq 60); do curl -sf http://localhost:5173 > /dev/null && break; sleep 1; done
+      - name: Run suites
+        run: |
+          for n in 1 2 3 4 5 6 7 9; do
+            echo "::group::phase $n"
+            node e2e/phase$n.mjs
+            echo "::endgroup::"
+          done
+      - name: Screenshots and logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artifacts
+          path: |
+            e2e/screenshots
+            vite.log
+          retention-days: 7

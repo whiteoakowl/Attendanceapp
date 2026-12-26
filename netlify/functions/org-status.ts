@@ -6,16 +6,30 @@ import { statusMessage } from '../lib/messages'
 
 const Body = z.object({
   organization_id: z.uuid(),
-  status: z.enum(['approved', 'denied', 'suspended']),
+  status: z.enum(['approved', 'denied', 'suspended', 'spam']),
   reason: z.string().trim().max(1000).nullable().optional(),
+  block_domain: z.boolean().optional(),
 })
 
 /** Platform admin approves / denies / suspends / reactivates an organization, then notifies by SMS. */
 export default handler(async (req, raw) => {
   const parsed = Body.safeParse(raw)
   if (!parsed.success) throw new HttpError(400, 'Invalid request')
-  const { organization_id, status, reason } = parsed.data
+  const { organization_id, status, reason, block_domain } = parsed.data
   const { client } = await callerClient(req)
+
+  if (status === 'spam') {
+    // Spam is denied quietly: no text message (the number may not belong to the sender), and the
+    // account is banned so the same email cannot sign in or register again.
+    const { data, error } = await client.rpc('admin_mark_spam', { org: organization_id, block_domain: block_domain ?? false })
+    if (error) throw rpcError(error)
+    const { owner_id } = data as { owner_id: string | null; domain: string }
+    if (owner_id) {
+      const { error: banErr } = await adminClient().auth.admin.updateUserById(owner_id, { ban_duration: '876000h' })
+      if (banErr) console.error('ban failed', banErr.message)
+    }
+    return json(200, { status: 'denied', notification: { status: 'skipped', detail: 'Marked as spam; no message sent' } })
+  }
 
   // Authorization (platform admin) and transition rules are enforced inside the SQL function.
   const { data, error } = await client.rpc('admin_set_organization_status', { org: organization_id, new_status: status, reason: reason ?? undefined })

@@ -5,15 +5,19 @@ import { AuthLayout } from '@/app/layouts/AuthLayout'
 import { Alert, Button } from '@/design-system'
 import { supabase } from '@/lib/supabase'
 import { errorMessage } from '@/lib/errors'
+import { CAPTCHA_MISSING, useCaptcha } from './Turnstile'
 
 export function CheckEmailPage() {
   const email = (useLocation().state as { email?: string } | null)?.email
   const [status, setStatus] = useState<{ tone: 'success' | 'danger'; msg: string } | null>(null)
   const [busy, setBusy] = useState(false)
+  const captcha = useCaptcha()
   const resend = async () => {
     if (!email) return
+    if (captcha.missing) return setStatus({ tone: 'danger', msg: CAPTCHA_MISSING })
     setBusy(true)
-    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${window.location.origin}/auth/callback` } })
+    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${window.location.origin}/auth/callback`, captchaToken: captcha.token } })
+    captcha.reset()
     setBusy(false)
     setStatus(error ? { tone: 'danger', msg: errorMessage(error) } : { tone: 'success', msg: 'Verification email sent again.' })
   }
@@ -26,6 +30,7 @@ export function CheckEmailPage() {
           Open it to verify your account. Your organization is submitted for review once your email is verified.
         </p>
         {status && <Alert tone={status.tone} className="w-full text-left">{status.msg}</Alert>}
+        {email && captcha.element}
         {email && <Button variant="secondary" loading={busy} onClick={resend}>Resend email</Button>}
       </div>
     </AuthLayout>

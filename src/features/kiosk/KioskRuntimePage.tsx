@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { InstallAppButton, registerServiceWorker } from '@/pwa/pwa'
+import { useUpdateAvailable } from '@/pwa/updates'
 import { Link } from 'react-router'
 import { Delete, Expand, MonitorSmartphone, Pause, Play, Unplug } from 'lucide-react'
 import { publicLogoUrl } from '@/lib/supabase'
@@ -105,6 +106,15 @@ function KioskRunner({ kiosk, token, onUnpaired }: { kiosk: DeviceKiosk; token: 
   const pendingCode = useRef<string | null>(null)
   const pending = kioskQueue.usePending()
   const busyRef = useRef(false)
+
+  // Kiosks run unattended for days: take a new deploy automatically, but only while nobody is using the
+  // screen, the device is online and no saved scans are waiting to be sent.
+  const updateAvailable = useUpdateAvailable()
+  useEffect(() => {
+    if (!updateAvailable || !online || pending.length || step !== initialStep || code || result || busy) return
+    const t = window.setTimeout(() => window.location.reload(), 60_000)
+    return () => window.clearTimeout(t)
+  }, [updateAvailable, online, pending.length, step, initialStep, code, result, busy])
 
   const { theme, content } = withDefaults(kiosk.theme, kiosk.content)
   const view = useMemo(() => ({

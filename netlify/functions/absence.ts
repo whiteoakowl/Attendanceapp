@@ -74,6 +74,7 @@ export default handler(async (req, raw) => {
   }
 
   await rateLimit(`absence-submit:${ip}`, 20, 3600)
+  await rateLimit(`absence-submit-org:${session.org}`, 1000, 86_400)
   await verifyTurnstile(body.turnstile, ip)
   const { data, error } = await db.rpc('submit_absence', { org: session.org, payload: body.absence, ip })
   if (error) throw rpcError(error)

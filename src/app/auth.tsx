@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import type { Enums } from '@/lib/supabase'
 import type { BillingSummary } from '@/features/billing/types'
+import { sessionAal } from '@/lib/aal'
 
 export interface Membership {
   member_id: string
@@ -15,6 +16,8 @@ export interface Membership {
 export interface MyContext {
   profile: { id: string; email: string; full_name: string; phone: string | null } | null
   is_platform_admin: boolean
+  /** A platform admin whose session still needs two-step verification before admin access applies. */
+  admin_mfa_required: boolean
   memberships: Membership[]
   pending_registration: boolean
 }
@@ -75,7 +78,8 @@ export function useAuth() {
 export function useMyContext() {
   const { session } = useAuth()
   return useQuery({
-    queryKey: ['me', session?.user.id],
+    // The assurance level is part of the key: verifying a second factor changes what the server allows.
+    queryKey: ['me', session?.user.id, sessionAal(session)],
     enabled: !!session,
     staleTime: 60_000,
     queryFn: async () => {

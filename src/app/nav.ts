@@ -1,7 +1,7 @@
 import {
   BarChart3, Building2, CalendarCheck, ClipboardList, CreditCard, FileInput, FileSpreadsheet, FormInput, History,
   IdCard, Inbox, LayoutDashboard, LayoutTemplate, MonitorSmartphone, Palette, Printer, ScanLine, Settings2,
-  ShieldCheck, Tags, Download, Users, UsersRound, CalendarDays, Wrench, type LucideIcon,
+  Activity, ShieldCheck, Tags, Download, Users, UsersRound, CalendarDays, Wrench, type LucideIcon,
 } from 'lucide-react'
 
 export interface NavItem {
@@ -78,6 +78,7 @@ export const PLATFORM_NAV: NavGroup = {
   items: [
     { to: '/app/admin/organizations', label: 'Organizations', icon: ShieldCheck },
     { to: '/app/admin/plans', label: 'Plans & Pricing', icon: Tags },
+    { to: '/app/admin/system', label: 'System health', icon: Activity },
   ],
 }
 
